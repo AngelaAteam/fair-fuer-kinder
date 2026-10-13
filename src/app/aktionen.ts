@@ -8,7 +8,7 @@ import { db, rpc } from '@/lib/db'
 import * as eingabe from '@/lib/eingaben'
 import { appUrl, schicke } from '@/lib/mail'
 import { bestaetigungsMail, eingangsMail } from '@/lib/mailtexte'
-import { erlaubt } from '@/lib/schutz'
+import { erlaubt, fehlversuch, gesperrt } from '@/lib/schutz'
 import { SITZUNG } from '@/lib/sitzung'
 
 /**
@@ -22,10 +22,11 @@ const ZU_VIELE = 'Zu viele Versuche. Bitte warte eine Viertelstunde und versuch 
 
 export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustand> {
   const werte = { code: String(form.get('code') ?? '').slice(0, 20), email: String(form.get('email') ?? '').slice(0, 254) }
-  if (!(await erlaubt('code'))) return { fehler: ZU_VIELE, werte }
+  if (await gesperrt('code')) return { fehler: ZU_VIELE, werte }
 
   const code = codeNormalisieren(werte.code)
   const email = eingabe.email(werte.email)
+  // Tippfehler im Format zählen nicht als Fehlversuch — sie verraten nichts über gültige Codes
   if (!code) return { fehler: 'Der Code hat 8 Zeichen aus Buchstaben und Ziffern. Bitte prüf deine Eingabe.', werte }
   if (!email) return { fehler: 'Bitte gib eine gültige E-Mail-Adresse ein.', werte }
 
@@ -37,6 +38,7 @@ export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustan
   })
   // Absichtlich dieselbe Meldung für „unbekannt“, „schon eingelöst“ und „gesperrt“
   if (!treffer) {
+    await fehlversuch('code')
     console.warn('[code] Fehlversuch')
     return {
       fehler: 'Dieser Code ist ungültig oder wurde schon verwendet. Hast du ihn schon eingelöst, nutze den Link in deiner Bestätigungs-Mail.',
@@ -56,7 +58,7 @@ export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustan
 
 export async function bestaetigen(_: Zustand, form: FormData): Promise<Zustand> {
   const token = String(form.get('token') ?? '')
-  if (!(await erlaubt('bestaetigen'))) return { fehler: ZU_VIELE }
+  if (await gesperrt('bestaetigen')) return { fehler: ZU_VIELE }
   if (!istToken(token)) return { fehler: 'Dieser Link ist ungültig.' }
 
   const sitzung = neuesToken()
@@ -67,7 +69,10 @@ export async function bestaetigen(_: Zustand, form: FormData): Promise<Zustand> 
     vergeben: 'Dieser Code wurde inzwischen schon verwendet oder gesperrt.',
     erledigt: 'Du hast deinen Satz schon abgeschickt. Danke!',
   }
-  if (ergebnis !== 'ok') return { fehler: meldungen[ergebnis] ?? 'Das hat nicht geklappt.' }
+  if (ergebnis !== 'ok') {
+    if (ergebnis === 'ungueltig') await fehlversuch('bestaetigen')
+    return { fehler: meldungen[ergebnis] ?? 'Das hat nicht geklappt.' }
+  }
 
   ;(await cookies()).set(SITZUNG, sitzung, { httpOnly: true, secure: true, sameSite: 'strict', path: '/', maxAge: 2 * 60 * 60 })
   redirect('/satz')
@@ -107,10 +112,13 @@ export async function satzEinreichen(_: Zustand, form: FormData): Promise<Zustan
 
 export async function zurueckziehen(_: Zustand, form: FormData): Promise<Zustand> {
   const token = String(form.get('token') ?? '')
-  if (!(await erlaubt('zurueckziehen'))) return { fehler: ZU_VIELE }
+  if (await gesperrt('zurueckziehen')) return { fehler: ZU_VIELE }
   if (!istToken(token)) return { fehler: 'Dieser Link ist ungültig.' }
   const ergebnis = await rpc<string>('zurueckziehen', { p_rueckzug_hash: tokenHash(token) })
-  if (ergebnis === 'ungueltig') return { fehler: 'Dieser Link ist ungültig.' }
+  if (ergebnis === 'ungueltig') {
+    await fehlversuch('zurueckziehen')
+    return { fehler: 'Dieser Link ist ungültig.' }
+  }
   updateTag('stimmen') // sofort aus der öffentlichen Liste, nicht erst nach Ablauf des Zwischenspeichers
   redirect('/zurueckziehen/erledigt')
 }

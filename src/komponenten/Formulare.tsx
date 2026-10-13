@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { bestaetigen, codeEinreichen, codeVerloren, satzEinreichen, zurueckziehen, type Zustand } from '@/app/aktionen'
 import { Fehler, SendenKnopf } from './formular'
 import { Feld } from './ui'
@@ -11,10 +11,24 @@ const start: Zustand = {}
 
 export function MitmachenFormular() {
   const [zustand, aktion] = useActionState(codeEinreichen, start)
+  const codeFeld = useRef<HTMLInputElement>(null)
+
+  // Link aus der Einladungsmail: …/mitmachen#code=K7MX4PRH füllt das Feld vor.
+  // Der Teil hinter # geht nie an einen Server; danach wird er aus der Adresszeile entfernt.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.hash.slice(1)).get('code')
+    if (code && codeFeld.current && /^[A-Z0-9]{8}$/.test(code)) {
+      codeFeld.current.value = `${code.slice(0, 4)}-${code.slice(4)}`
+      history.replaceState(null, '', window.location.pathname)
+      document.getElementById('email')?.focus()
+    }
+  }, [])
+
   return (
     <form key={JSON.stringify(zustand.werte ?? {})} action={aktion} className="flex flex-col gap-5" noValidate>
       <Fehler text={zustand.fehler} />
       <Feld
+        ref={codeFeld}
         id="code"
         label="Einladungscode"
         hinweis="8 Zeichen, steht in deiner Einladung"

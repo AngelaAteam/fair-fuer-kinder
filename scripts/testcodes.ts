@@ -14,7 +14,7 @@ if (process.env.APP_UMGEBUNG === 'live') {
   process.exit(1)
 }
 const anzahl = Math.min(Number(process.argv[2] ?? 3) || 3, 20)
-const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } })
+const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } })
 const parteien = ['Testpartei Grün', 'Testpartei Rot', 'Testpartei Gelb']
 
 console.log('\nTest-Codes (nur jetzt sichtbar):\n')

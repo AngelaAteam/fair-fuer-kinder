@@ -50,3 +50,18 @@ export function Feld({
 export function RohbauHinweis({ children }: { children: ReactNode }) {
   return <p className="border-2 border-dashed border-black bg-gelb p-3 text-sm">Vorschau: {children}</p>
 }
+
+// Kleinere Knöpfe für den Admin-Bereich
+export const kleinKnopf =
+  'inline-flex min-h-10 items-center justify-center border-2 border-black bg-white px-3 text-sm font-semibold hover:bg-black hover:text-white disabled:cursor-wait disabled:opacity-60'
+export const kleinKnopfHaupt =
+  'inline-flex min-h-10 items-center justify-center border-2 border-black bg-magenta px-3 text-sm font-semibold text-black hover:bg-black hover:text-white disabled:cursor-wait disabled:opacity-60'
+
+export function Hinweis({ ok, fehler }: { ok?: string; fehler?: string }) {
+  return (
+    <div role="status" aria-live="polite">
+      {ok && <p className="border-2 border-black bg-gruen p-3 font-semibold">{ok}</p>}
+      {fehler && <p className="border-2 border-black bg-gelb p-3 font-semibold">{fehler}</p>}
+    </div>
+  )
+}

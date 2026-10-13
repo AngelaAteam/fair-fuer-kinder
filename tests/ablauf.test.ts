@@ -38,7 +38,7 @@ before(async () => {
 })
 
 beforeEach(async () => {
-  await db.exec('delete from teilnahmen; delete from codes; delete from abgeordnete; delete from rate_limits;')
+  await db.exec('delete from teilnahmen; delete from codes; delete from abgeordnete; delete from rate_limits; delete from code_anfragen;')
   personId = await wert<string>(`insert into abgeordnete (name, partei) values ('Erika Musterfrau', 'Beispielpartei') returning id`)
   code = neuerCode()
   await db.query('insert into codes (abgeordnete_id, code_hash) values ($1, $2)', [personId, codeHash(code, GEHEIM)])
@@ -154,4 +154,53 @@ test('Browser-Rollen kommen an keine Tabelle und keine Funktion', async () => {
       await db.exec('reset role')
     }
   }
+})
+
+test('Admin: neuer Code sperrt den alten, alter Code ist danach wertlos', async () => {
+  const neu = neuerCode()
+  assert.equal(await wert('select code_neu($1, $2, $3)', [personId, codeHash(neu, GEHEIM), neu.slice(0, 2)]), 'ok')
+  assert.equal((await einreichen(code)).rows.length, 0, 'alter Code gesperrt')
+  assert.equal((await einreichen(neu)).rows.length, 1, 'neuer Code funktioniert')
+  assert.equal(await wert(`select count(*)::int from codes where status <> 'widerrufen'`), 1)
+})
+
+test('Admin: neuer Code macht offene Bestätigungs-Links ungültig', async () => {
+  const doi = neuesToken()
+  await einreichen(code, 'erika@example.com', doi)
+  const neu = neuerCode()
+  await db.query('select code_neu($1, $2, $3)', [personId, codeHash(neu, GEHEIM), neu.slice(0, 2)])
+  assert.equal(await bestaetigen(doi), 'ungueltig')
+})
+
+test('Admin: wer schon teilgenommen hat, bekommt keinen neuen Code', async () => {
+  const doi = neuesToken()
+  await einreichen(code, 'erika@example.com', doi)
+  await bestaetigen(doi)
+  const neu = neuerCode()
+  assert.equal(await wert('select code_neu($1, $2, $3)', [personId, codeHash(neu, GEHEIM), neu.slice(0, 2)]), 'hat_teilgenommen')
+  assert.equal(await wert(`select status from codes where abgeordnete_id = $1 and status <> 'widerrufen'`, [personId]), 'eingeloest')
+})
+
+test('Admin: Code sperren und nachschlagen', async () => {
+  assert.equal(await wert('select name from code_nachschlagen($1)', [codeHash(code, GEHEIM)]), 'Erika Musterfrau')
+  assert.equal(await wert('select code_sperren($1)', [personId]), 1)
+  assert.equal(await wert('select status from code_nachschlagen($1)', [codeHash(code, GEHEIM)]), 'widerrufen')
+  assert.equal((await einreichen(code)).rows.length, 0)
+})
+
+test('Admin: Übersicht zählt richtig', async () => {
+  const doi = neuesToken()
+  await einreichen(code, 'erika@example.com', doi)
+  await bestaetigen(doi)
+  const { rows } = await db.query<Record<string, number>>('select * from admin_uebersicht()')
+  assert.equal(rows[0].eingeladen, 1)
+  assert.equal(rows[0].eingeloest, 1)
+  assert.equal(rows[0].freigegeben, 0)
+})
+
+test('Rate-Limit nur für Fehlversuche: Prüfen allein zählt nicht', async () => {
+  for (let i = 0; i < 20; i++) assert.equal(await wert('select rate_limit_gesperrt($1, 10, 900)', ['code:x']), false)
+  for (let i = 0; i < 10; i++) await db.query('select rate_limit($1, 10, 900)', ['code:x'])
+  assert.equal(await wert('select rate_limit_gesperrt($1, 10, 900)', ['code:x']), true, 'nach 10 Fehlversuchen gesperrt')
+  assert.equal(await wert('select rate_limit_gesperrt($1, 10, 900)', ['code:y']), false)
 })

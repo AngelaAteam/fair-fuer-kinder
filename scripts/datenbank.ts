@@ -6,16 +6,16 @@
  *   npm run db:migrieren          zeigt, was fehlt, und spielt es ein
  *   npm run db:migrieren -- --nur-zeigen
  *
- * Braucht in .env.local: SUPABASE_ACCESS_TOKEN, NEXT_PUBLIC_SUPABASE_URL
+ * Braucht in .env.local: SUPABASE_ACCESS_TOKEN, SUPABASE_URL
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 const token = process.env.SUPABASE_ACCESS_TOKEN
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
+const url = process.env.SUPABASE_URL ?? ''
 const ref = new URL(url || 'https://x.invalid').hostname.split('.')[0]
 if (!token || !url) {
-  console.log('SUPABASE_ACCESS_TOKEN oder NEXT_PUBLIC_SUPABASE_URL fehlt in .env.local.')
+  console.log('SUPABASE_ACCESS_TOKEN oder SUPABASE_URL fehlt in .env.local.')
   process.exit(1)
 }
 const nurZeigen = process.argv.includes('--nur-zeigen')
