@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/*
+ * Markenfarben von fairfuerkinder.de.
+ * magenta-text ist eine dunklere Variante für Magenta als Schriftfarbe auf Weiß
+ * (Original #FB00FF hat dort nur 3,2:1, WCAG AA verlangt 4,5:1).
+ */
+@theme {
+  --color-gruen: #00ffa1;
+  --color-magenta: #fb00ff;
+  --color-magenta-text: #d000d4;
+  --color-gelb: #ffff01;
+  --font-titel: var(--font-sofia-extra-condensed), Arial Narrow, Arial, sans-serif;
+  --font-text: var(--font-sofia), Arial, sans-serif;
+}
+
+body {
+  background: #fff;
+  color: #000;
+  font-family: var(--font-text);
+}
+
+/* Gut sichtbarer Fokus für Tastatur-Nutzer*innen, auf allen Hintergründen */
+:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fff;
+}
