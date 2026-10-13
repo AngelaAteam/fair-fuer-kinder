@@ -1,0 +1,49 @@
+# systemd-Dienst: läuft als eigener Nutzer „ffk“, nur auf 127.0.0.1:3008 (erreichbar nur über nginx).
+# Abgeschottet: darf nur in sein eigenes Verzeichnis schreiben, kein Zugriff auf andere Home-Ordner,
+# feste Obergrenzen für Speicher und Rechenzeit — eine Überlastung trifft nicht die Nachbarseiten.
+# Installieren: sudo cp betrieb/fair-fuer-kinder.service /etc/systemd/system/ && sudo systemctl daemon-reload
+
+[Unit]
+Description=Fair für Kinder – Kampagnenseite (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ffk
+Group=ffk
+WorkingDirectory=/var/www/fair-fuer-kinder
+EnvironmentFile=/etc/fair-fuer-kinder/env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3008
+Restart=always
+RestartSec=3
+
+# Obergrenzen
+MemoryMax=1G
+CPUQuota=150%
+TasksMax=256
+LimitNOFILE=8192
+
+# Abschottung
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/www/fair-fuer-kinder/.next
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+# Täglicher Aufräum-Lauf (Datensparsamkeit): löscht abgelaufene Anmeldungen, alte Anfragen, Zähler.
+[Unit]
+Description=Fair für Kinder – Daten aufräumen
+
+[Service]
+Type=oneshot
+User=ffk
+Group=ffk
+WorkingDirectory=/var/www/fair-fuer-kinder
+EnvironmentFile=/etc/fair-fuer-kinder/env
+ExecStart=/usr/bin/node scripts/aufraeumen.mjs
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

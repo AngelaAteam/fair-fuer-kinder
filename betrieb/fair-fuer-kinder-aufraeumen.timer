@@ -1,0 +1,9 @@
+[Unit]
+Description=Fair für Kinder – täglich um 3:30 aufräumen
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
