@@ -25,10 +25,10 @@ export function Anfragen({ anfragen, personen }: { anfragen: Anfrage[]; personen
       router.refresh()
     })
 
-  if (anfragen.length === 0) return <p>Keine offenen Anfragen.</p>
   return (
     <div className="flex flex-col gap-4">
       <Hinweis ok={meldung.ok} fehler={meldung.fehler} />
+      {anfragen.length === 0 && <p>Keine offenen Anfragen.</p>}
       <ul className="flex flex-col gap-3">
         {anfragen.map((a) => {
           const passend = vorschlaege(a, personen)

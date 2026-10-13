@@ -1,6 +1,7 @@
 'use server'
 
 import { updateTag } from 'next/cache'
+import { brauchtBrief, type Person } from '@/lib/admin/typen'
 import { verlangeAdmin } from '@/lib/admin/zugang'
 import { codeFuerBrief, codeSenden, pause, type Versandergebnis } from '@/lib/admin/versand'
 import { codeHash, codeNormalisieren } from '@/lib/codes'
@@ -72,17 +73,11 @@ export async function personHinzufuegen(_: Meldung, form: FormData): Promise<Mel
 
 // ── Versand ──
 
-type PersonZeile = {
-  id: string; name: string; email: string | null; unzustellbar: boolean
-  einladung_versendet_am: string | null; erinnerung_versendet_am: string | null
-  code_status: string | null; teilnahme_status: string | null
+async function personen(): Promise<Person[]> {
+  return rpc<Person[]>('admin_personen', {})
 }
 
-async function personen(): Promise<PersonZeile[]> {
-  return rpc<PersonZeile[]>('admin_personen', {})
-}
-
-async function stapelSenden(auswahl: PersonZeile[], art: 'einladung' | 'erinnerung'): Promise<Meldung> {
+async function stapelSenden(auswahl: Person[], art: 'einladung' | 'erinnerung'): Promise<Meldung> {
   let ok = 0
   let uebersprungen = 0
   for (const p of auswahl) {
@@ -143,20 +138,25 @@ export async function unzustellbarSetzen(id: string, wert: boolean): Promise<Mel
   return { ok: wert ? 'Als unzustellbar markiert — kommt in den Brief-Export.' : 'Markierung entfernt.' }
 }
 
-/** Für alle ohne E-Mail oder mit unzustellbarer Mail: neue Codes erzeugen und als Tabelle für Serienbriefe liefern */
+/**
+ * Für alle ohne E-Mail oder mit unzustellbarer Mail, die noch KEINEN Brief bekommen haben:
+ * neue Codes erzeugen und als Tabelle für Serienbriefe liefern. Wer schon einen Brief-Code hat,
+ * wird übersprungen — sonst würden Briefe ungültig, die schon in der Post sind.
+ */
 export async function briefExport(): Promise<{ csv?: string; anzahl: number; fehler?: string }> {
   await verlangeAdmin()
-  const { data } = await db().from('abgeordnete').select('id, name, partei, wahlkreis, email, unzustellbar').order('name')
   const zeilen: string[][] = []
-  for (const p of data ?? []) {
-    if (p.email && !p.unzustellbar) continue
+  for (const p of await personen()) {
+    if (!brauchtBrief(p)) continue
     const code = await codeFuerBrief(p.id)
     if (!code) continue
     zeilen.push([p.name, p.partei, p.wahlkreis ?? '', code])
-    await db().from('abgeordnete').update({ einladung_versendet_am: new Date().toISOString() }).eq('id', p.id).is('einladung_versendet_am', null)
+    const jetzt = new Date().toISOString()
+    await db().from('abgeordnete').update({ brief_versendet_am: jetzt }).eq('id', p.id)
+    await db().from('abgeordnete').update({ einladung_versendet_am: jetzt }).eq('id', p.id).is('einladung_versendet_am', null)
   }
   console.info(`[admin] Brief-Export: ${zeilen.length} Codes erzeugt`)
-  if (zeilen.length === 0) return { anzahl: 0, fehler: 'Niemand braucht einen Brief (alle haben eine zustellbare Mail oder schon teilgenommen).' }
+  if (zeilen.length === 0) return { anzahl: 0, fehler: 'Niemand braucht einen Brief: Alle haben eine zustellbare Mail, schon einen Brief-Code oder schon teilgenommen.' }
   return { csv: csvSchreiben(['Name', 'Partei', 'Wahlkreis', 'Code'], zeilen), anzahl: zeilen.length }
 }
 

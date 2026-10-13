@@ -14,6 +14,7 @@ function stand(p: Person): string {
   if (p.teilnahme_status === 'bestaetigt') return 'Eingelöst, schreibt gerade'
   if (p.teilnahme_status === 'abgelehnt') return 'Abgelehnt'
   if (p.teilnahme_status === 'zurueckgezogen') return 'Zurückgezogen'
+  if (p.brief_versendet_am && p.code_status === 'aktiv') return 'Brief-Code erzeugt, noch nicht eingelöst'
   if (p.unzustellbar) return 'Mail unzustellbar'
   if (p.code_status === 'aktiv' && p.einladung_versendet_am) return 'Eingeladen, noch nicht eingelöst'
   if (p.code_status === 'widerrufen') return 'Code gesperrt'
@@ -42,7 +43,7 @@ export function Versand({ offen, brief }: { offen: number; brief: number }) {
   const [exportMeldung, setExportMeldung] = useState<Meldung>({})
 
   function herunterladen() {
-    if (!confirm('Für alle ohne zustellbare Mail werden NEUE Codes erzeugt (alte werden gesperrt). Die Datei enthält die Codes im Klartext — bitte nach dem Druck löschen. Fortfahren?')) return
+    if (!confirm(`Für ${brief} Personen werden neue Codes erzeugt (ihre bisherigen Codes werden gesperrt). Die Datei enthält die Codes im Klartext — bitte nach dem Druck löschen. Fortfahren?`)) return
     starteExport(async () => {
       const r = await briefExport()
       if (!r.csv) return setExportMeldung({ fehler: r.fehler })
@@ -82,7 +83,7 @@ export function Versand({ offen, brief }: { offen: number; brief: number }) {
       </div>
       <div className="flex flex-col gap-3 border-2 border-black p-4">
         <h2 className="font-titel text-2xl uppercase">3. Briefe</h2>
-        <p className="text-sm"><strong>{brief}</strong> Personen ohne E-Mail oder mit unzustellbarer Mail. Erzeugt eine Tabelle für einen Serienbrief (Word „Seriendruck“).</p>
+        <p className="text-sm"><strong>{brief}</strong> Personen ohne E-Mail oder mit unzustellbarer Mail, die noch keinen Brief-Code haben. Erzeugt eine Tabelle für einen Serienbrief (Word „Seriendruck“). Wer schon einen Brief-Code hat, kommt nicht noch einmal rein.</p>
         <button className={kleinKnopf} disabled={exportLaeuft || brief === 0} onClick={herunterladen}>
           {exportLaeuft ? 'Erzeuge …' : 'Brief-Tabelle herunterladen'}
         </button>
