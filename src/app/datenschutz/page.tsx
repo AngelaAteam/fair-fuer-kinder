@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import { Seite, Titel } from '@/komponenten/ui'
+import { ladeRechtstext, Markdown } from '@/lib/rechtstext'
 
 export const metadata: Metadata = { title: 'Datenschutzerklärung' }
 
-export default function Rechtstext() {
+// Text steht in inhalte/rechtstexte/datenschutz.md
+export default async function Rechtstext() {
   return (
     <Seite>
       <Titel>Datenschutzerklärung</Titel>
-      <p className="border-2 border-dashed border-black p-4">Text folgt.</p>
+      <Markdown text={await ladeRechtstext('datenschutz')} />
     </Seite>
   )
 }

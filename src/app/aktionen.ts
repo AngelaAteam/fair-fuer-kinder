@@ -10,6 +10,7 @@ import { appUrl, schicke } from '@/lib/mail'
 import { bestaetigungsMail, eingangsMail } from '@/lib/mailtexte'
 import { erlaubt, fehlversuch, gesperrt } from '@/lib/schutz'
 import { SITZUNG } from '@/lib/sitzung'
+import { menschGeprueft } from '@/lib/turnstile'
 
 /**
  * Alle Formulare der öffentlichen Seite. Server Actions prüfen selbst, dass die
@@ -18,11 +19,13 @@ import { SITZUNG } from '@/lib/sitzung'
  */
 export type Zustand = { fehler?: string; werte?: Record<string, string> }
 
+const KEIN_MENSCH = 'Die Sicherheitsprüfung hat nicht geklappt. Bitte warte einen Moment und schick das Formular noch einmal ab.'
 const ZU_VIELE = 'Zu viele Versuche. Bitte warte eine Viertelstunde und versuch es dann noch einmal.'
 
 export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustand> {
   const werte = { code: String(form.get('code') ?? '').slice(0, 20), email: String(form.get('email') ?? '').slice(0, 254) }
   if (await gesperrt('code')) return { fehler: ZU_VIELE, werte }
+  if (!(await menschGeprueft(form))) return { fehler: KEIN_MENSCH, werte }
 
   const code = codeNormalisieren(werte.code)
   const email = eingabe.email(werte.email)
@@ -130,6 +133,7 @@ export async function codeVerloren(_: Zustand, form: FormData): Promise<Zustand>
     email: String(form.get('email') ?? '').slice(0, 254),
   }
   if (!(await erlaubt('codeVerloren'))) return { fehler: 'Zu viele Anfragen. Bitte versuch es in einer Stunde noch einmal.', werte }
+  if (!(await menschGeprueft(form))) return { fehler: KEIN_MENSCH, werte }
   const name = eingabe.text(werte.name, 200)
   const partei = eingabe.text(werte.partei, 100)
   const email = eingabe.email(werte.email)

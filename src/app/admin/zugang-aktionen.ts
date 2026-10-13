@@ -8,6 +8,7 @@ import * as eingabe from '@/lib/eingaben'
 import { appUrl, schicke } from '@/lib/mail'
 import { adminZugangsMail } from '@/lib/mailtexte'
 import { erlaubt, fehlversuch, gesperrt } from '@/lib/schutz'
+import { menschGeprueft } from '@/lib/turnstile'
 
 /**
  * Anmeldung für den Admin-Bereich: E-Mail + Passwort, danach immer ein 6-stelliger
@@ -16,6 +17,7 @@ import { erlaubt, fehlversuch, gesperrt } from '@/lib/schutz'
  */
 export type Zustand = { fehler?: string; ok?: string }
 const ZU_VIELE = 'Zu viele Versuche. Bitte warte eine Viertelstunde.'
+const KEIN_MENSCH = 'Die Sicherheitsprüfung hat nicht geklappt. Bitte warte einen Moment und versuch es noch einmal.'
 const FALSCH = 'E-Mail-Adresse oder Passwort stimmt nicht.'
 
 async function weiterNachLogin(sb: Awaited<ReturnType<typeof adminSupabase>>): Promise<never> {
@@ -25,6 +27,7 @@ async function weiterNachLogin(sb: Awaited<ReturnType<typeof adminSupabase>>): P
 
 export async function anmelden(_: Zustand, form: FormData): Promise<Zustand> {
   if (await gesperrt('anmelden')) return { fehler: ZU_VIELE }
+  if (!(await menschGeprueft(form))) return { fehler: KEIN_MENSCH }
   const email = eingabe.email(form.get('email'))
   const passwort = String(form.get('passwort') ?? '')
   if (!email || !istAdminEmail(email) || passwort.length < 12 || passwort.length > 200) {
@@ -46,6 +49,7 @@ export async function anmelden(_: Zustand, form: FormData): Promise<Zustand> {
 export async function zugangAnfordern(_: Zustand, form: FormData): Promise<Zustand> {
   const antwort = { ok: 'Wenn die Adresse freigegeben ist, kommt gleich eine Mail mit einem Link.' }
   if (!(await erlaubt('zugangAnfordern'))) return { fehler: 'Zu viele Anfragen. Bitte versuch es in einer Stunde noch einmal.' }
+  if (!(await menschGeprueft(form))) return { fehler: KEIN_MENSCH }
   const email = eingabe.email(form.get('email'))
   if (!email || !istAdminEmail(email)) return antwort // gleiche Antwort: verrät nicht, welche Adressen gelten
 

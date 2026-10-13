@@ -4,12 +4,13 @@ import Link from 'next/link'
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { bestaetigen, codeEinreichen, codeVerloren, satzEinreichen, zurueckziehen, type Zustand } from '@/app/aktionen'
 import { Fehler, SendenKnopf } from './formular'
+import { Turnstile } from './Turnstile'
 import { Feld } from './ui'
 
 const SATZ_MAX = 280
 const start: Zustand = {}
 
-export function MitmachenFormular() {
+export function MitmachenFormular({ siteKey }: { siteKey: string }) {
   const [zustand, aktion] = useActionState(codeEinreichen, start)
   const codeFeld = useRef<HTMLInputElement>(null)
 
@@ -41,6 +42,7 @@ export function MitmachenFormular() {
         required
       />
       <Feld id="email" label="E-Mail-Adresse" type="email" autoComplete="email" inputMode="email" defaultValue={zustand.werte?.email} required />
+      <Turnstile siteKey={siteKey} neu={zustand} />
       <SendenKnopf>Weiter</SendenKnopf>
     </form>
   )
@@ -111,7 +113,7 @@ export function ZurueckziehenFormular({ token }: { token: string }) {
   )
 }
 
-export function CodeVerlorenFormular() {
+export function CodeVerlorenFormular({ siteKey }: { siteKey: string }) {
   const [zustand, aktion] = useActionState(codeVerloren, start)
   return (
     <form key={JSON.stringify(zustand.werte ?? {})} action={aktion} className="flex flex-col gap-5" noValidate>
@@ -127,6 +129,7 @@ export function CodeVerlorenFormular() {
         hinweis="Am besten deine offizielle Bundestags-Adresse, dann geht die Prüfung schneller."
         required
       />
+      <Turnstile siteKey={siteKey} neu={zustand} />
       <SendenKnopf>Anfrage senden</SendenKnopf>
     </form>
   )

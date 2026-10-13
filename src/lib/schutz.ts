@@ -2,6 +2,7 @@ import 'server-only'
 import { createHmac } from 'node:crypto'
 import { headers } from 'next/headers'
 import { rpc } from './db'
+import { schicke } from './mail'
 
 /**
  * Bremse gegen zu viele Versuche (Brute-Force, Spam).
@@ -42,7 +43,36 @@ export async function gesperrt(aktion: Aktion): Promise<boolean> {
   return rpc<boolean>('rate_limit_gesperrt', { p_schluessel: `${aktion}:${await besucher()}`, p_max: max, p_sekunden: sekunden })
 }
 
-/** Einen Fehlversuch zählen */
+/**
+ * Alarm, wenn über ALLE Besucher hinweg auffällig viele Fehlversuche kommen —
+ * z. B. ein Angriff von vielen Adressen gleichzeitig. Höchstens eine Mail pro Stunde und Art.
+ */
+const ALARM: Partial<Record<Aktion, { max: number; sekunden: number; text: string }>> = {
+  code: { max: 30, sekunden: 10 * 60, text: 'falsche Einladungscodes' },
+  bestaetigen: { max: 30, sekunden: 10 * 60, text: 'ungültige Bestätigungslinks' },
+  anmelden: { max: 10, sekunden: 10 * 60, text: 'fehlgeschlagene Admin-Anmeldungen' },
+  zweiFaktor: { max: 10, sekunden: 10 * 60, text: 'falsche 2FA-Codes im Admin' },
+}
+
+/** Einen Fehlversuch zählen (pro Besucher und insgesamt) */
 export async function fehlversuch(aktion: Aktion): Promise<void> {
   await erlaubt(aktion)
+  const a = ALARM[aktion]
+  if (!a) return
+  const unauffaellig = await rpc<boolean>('rate_limit', { p_schluessel: `gesamt:${aktion}`, p_max: a.max, p_sekunden: a.sekunden })
+  if (unauffaellig) return
+  console.warn(`[alarm] mehr als ${a.max} ${a.text} in ${a.sekunden / 60} Minuten`)
+  const ersteMeldung = await rpc<boolean>('rate_limit', { p_schluessel: `alarm:${aktion}`, p_max: 1, p_sekunden: 60 * 60 })
+  const an = process.env.ALARM_EMAIL
+  if (!ersteMeldung || !an) return
+  const text =
+    `Auf der Kampagnenseite gab es mehr als ${a.max} ${a.text} in ${a.sekunden / 60} Minuten.\n\n` +
+    'Die Seite bremst Angreifer automatisch aus. Du musst nichts tun, solange echte Teilnehmende nicht klagen.\n' +
+    'Hält es an: Angela Bescheid geben (Cloudflare kann die Seite zusätzlich abschirmen).\n\n' +
+    'Diese Mail kommt höchstens einmal pro Stunde.'
+  try {
+    await schicke(an, { betreff: `Alarm: viele ${a.text}`, text, html: `<p>${text.replace(/\n/g, '<br>')}</p>` })
+  } catch (e) {
+    console.error('[alarm] Mail nicht verschickt:', (e as Error).message)
+  }
 }

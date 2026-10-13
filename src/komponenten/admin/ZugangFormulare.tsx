@@ -6,28 +6,31 @@ import {
   anmelden, passwortSetzen, zugangAnfordern, zugangEinloesen, zweiFaktorPruefen, zweiFaktorStarten, type Zustand,
 } from '@/app/admin/zugang-aktionen'
 import { Fehler, SendenKnopf } from '../formular'
+import { Turnstile } from '../Turnstile'
 import { Feld, Hinweis, Knopf } from '../ui'
 
 const start: Zustand = {}
 
-export function AnmeldeFormular() {
+export function AnmeldeFormular({ siteKey }: { siteKey: string }) {
   const [z, aktion] = useActionState(anmelden, start)
   return (
     <form action={aktion} className="flex flex-col gap-5">
       <Fehler text={z.fehler} />
       <Feld id="email" label="E-Mail-Adresse" type="email" autoComplete="username" required />
       <Feld id="passwort" label="Passwort" type="password" autoComplete="current-password" minLength={12} required />
+      <Turnstile siteKey={siteKey} neu={z} />
       <SendenKnopf>Anmelden</SendenKnopf>
     </form>
   )
 }
 
-export function ZugangAnfordernFormular() {
+export function ZugangAnfordernFormular({ siteKey }: { siteKey: string }) {
   const [z, aktion] = useActionState(zugangAnfordern, start)
   return (
     <form action={aktion} className="flex flex-col gap-5">
       <Hinweis ok={z.ok} fehler={z.fehler} />
       <Feld id="email" label="E-Mail-Adresse" type="email" autoComplete="email" required />
+      <Turnstile siteKey={siteKey} neu={z} />
       <SendenKnopf>Link schicken</SendenKnopf>
     </form>
   )

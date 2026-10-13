@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { turnstileSiteKey } from '@/lib/turnstile'
 import { CodeVerlorenFormular } from '@/komponenten/Formulare'
 import { Seite, Titel } from '@/komponenten/ui'
 
@@ -10,7 +11,7 @@ export default function CodeVerloren() {
     <Seite>
       <Titel>Code verloren?</Titel>
       <p className="text-lg">Kein Problem. Wir prüfen deine Anfrage von Hand und schicken dir einen neuen Code.</p>
-      <CodeVerlorenFormular />
+      <CodeVerlorenFormular siteKey={turnstileSiteKey()} />
     </Seite>
   )
 }

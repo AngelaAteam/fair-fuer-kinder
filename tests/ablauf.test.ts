@@ -204,3 +204,26 @@ test('Rate-Limit nur für Fehlversuche: Prüfen allein zählt nicht', async () =
   assert.equal(await wert('select rate_limit_gesperrt($1, 10, 900)', ['code:x']), true, 'nach 10 Fehlversuchen gesperrt')
   assert.equal(await wert('select rate_limit_gesperrt($1, 10, 900)', ['code:y']), false)
 })
+
+test('Datensparsamkeit: Zurückziehen löscht auch die E-Mail; Aufräumen löscht alte Reste', async () => {
+  const doi = neuesToken()
+  const sitzung = neuesToken()
+  const rueckzug = neuesToken()
+  await einreichen(code, 'erika@example.com', doi)
+  await bestaetigen(doi, sitzung)
+  await db.query('select * from satz_einreichen($1, $2, $3)', [tokenHash(sitzung), 'weil.', tokenHash(rueckzug)])
+  await db.query('select zurueckziehen($1)', [tokenHash(rueckzug)])
+  assert.equal(await wert('select email from teilnahmen'), null)
+
+  // nie bestätigte Anmeldung von vor 3 Tagen + alte erledigte Anfrage
+  const zweite = await wert<string>(`insert into abgeordnete (name, partei) values ('B', 'X') returning id`)
+  const c2 = neuerCode()
+  await db.query('insert into codes (abgeordnete_id, code_hash) values ($1, $2)', [zweite, codeHash(c2, GEHEIM)])
+  await einreichen(c2, 'alt@example.com')
+  await db.exec(`update teilnahmen set doi_ablauf = now() - interval '3 days' where status = 'unbestaetigt'`)
+  await db.exec(`insert into code_anfragen (name, partei, email, status, erstellt_am) values ('A', 'B', 'a@example.com', 'erledigt', now() - interval '40 days'),
+                                                                                        ('C', 'D', 'c@example.com', 'offen', now() - interval '40 days')`)
+  await db.exec('select aufraeumen()')
+  assert.equal(await wert(`select count(*)::int from teilnahmen where status = 'unbestaetigt'`), 0)
+  assert.equal(await wert('select count(*)::int from code_anfragen'), 1, 'offene Anfragen bleiben')
+})

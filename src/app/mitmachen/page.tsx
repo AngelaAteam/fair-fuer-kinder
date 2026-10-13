@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { turnstileSiteKey } from '@/lib/turnstile'
 import Link from 'next/link'
 import { MitmachenFormular } from '@/komponenten/Formulare'
 import { Seite, Titel } from '@/komponenten/ui'
@@ -13,7 +14,7 @@ export default function Mitmachen() {
       <p className="text-lg">
         Gib deinen persönlichen Einladungscode und eine E-Mail-Adresse ein. Wir schicken dir einen Link zur Bestätigung.
       </p>
-      <MitmachenFormular />
+      <MitmachenFormular siteKey={turnstileSiteKey()} />
       <Link href="/code-verloren" className="text-lg underline underline-offset-4">Code verloren?</Link>
     </Seite>
   )
