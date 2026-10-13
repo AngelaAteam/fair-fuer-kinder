@@ -7,7 +7,7 @@ export default function AnfrageDanke() {
   return (
     <Seite>
       <Titel>Anfrage erhalten</Titel>
-      <p className="text-lg">Danke! Wir prüfen deine Angaben und melden uns per E-Mail mit einem neuen Code.</p>
+      <p className="text-lg">Danke! Wir prüfen Ihre Angaben und melden uns per E-Mail mit einem neuen Code.</p>
     </Seite>
   )
 }

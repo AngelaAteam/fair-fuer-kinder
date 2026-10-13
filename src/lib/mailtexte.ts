@@ -21,19 +21,19 @@ function knopf(url: string, beschriftung: string): string {
 
 export function bestaetigungsMail(name: string, link: string): Mail {
   return {
-    betreff: 'Bitte bestätige deine Teilnahme',
+    betreff: 'Bitte bestätigen Sie Ihre Teilnahme',
     text:
-      `Hallo ${name},\n\n` +
-      'danke, dass du mitmachst. Bitte bestätige deine E-Mail-Adresse mit diesem Link:\n\n' +
+      `Guten Tag ${name},\n\n` +
+      'danke, dass Sie mitmachen. Bitte bestätigen Sie Ihre E-Mail-Adresse mit diesem Link:\n\n' +
       `${link}\n\n` +
-      'Der Link ist 48 Stunden gültig. Danach kannst du deinen Satz schreiben.\n\n' +
-      'Wenn du das nicht warst, ignoriere diese Mail einfach.\n\nFair für Kinder',
+      'Der Link ist 48 Stunden gültig. Danach können Sie Ihren Satz schreiben.\n\n' +
+      'Wenn Sie das nicht waren, ignorieren Sie diese Mail bitte einfach.\n\nFair für Kinder',
     html: html([
-      `Hallo ${maskieren(name)},`,
-      'danke, dass du mitmachst. Bitte bestätige deine E-Mail-Adresse:',
+      `Guten Tag ${maskieren(name)},`,
+      'danke, dass Sie mitmachen. Bitte bestätigen Sie Ihre E-Mail-Adresse:',
       knopf(link, 'Teilnahme bestätigen'),
-      'Der Link ist 48 Stunden gültig. Danach kannst du deinen Satz schreiben.',
-      'Wenn du das nicht warst, ignoriere diese Mail einfach.',
+      'Der Link ist 48 Stunden gültig. Danach können Sie Ihren Satz schreiben.',
+      'Wenn Sie das nicht waren, ignorieren Sie diese Mail bitte einfach.',
       'Fair für Kinder',
     ]),
   }
@@ -44,17 +44,17 @@ export function eingangsMail(name: string, satz: string, rueckzugLink: string): 
   return {
     betreff: 'Danke, das ist stark',
     text:
-      `Hallo ${name},\n\n` +
-      'danke für deinen Satz:\n\n' +
+      `Guten Tag ${name},\n\n` +
+      'danke für Ihren Satz:\n\n' +
       `${zitat}\n\n` +
-      'Wir prüfen ihn kurz und veröffentlichen ihn dann mit deinem Namen und deiner Partei.\n\n' +
-      `Du möchtest deinen Eintrag zurückziehen? Dann klicke hier:\n${rueckzugLink}\n\nFair für Kinder`,
+      'Wir prüfen ihn kurz und veröffentlichen ihn dann mit Ihrem Namen und Ihrer Partei.\n\n' +
+      `Sie möchten Ihren Eintrag zurückziehen? Dann klicken Sie hier:\n${rueckzugLink}\n\nFair für Kinder`,
     html: html([
-      `Hallo ${maskieren(name)},`,
-      'danke für deinen Satz:',
+      `Guten Tag ${maskieren(name)},`,
+      'danke für Ihren Satz:',
       `<strong>${maskieren(zitat)}</strong>`,
-      'Wir prüfen ihn kurz und veröffentlichen ihn dann mit deinem Namen und deiner Partei.',
-      `Du möchtest deinen Eintrag zurückziehen? <a href="${maskieren(rueckzugLink)}">Eintrag zurückziehen</a>`,
+      'Wir prüfen ihn kurz und veröffentlichen ihn dann mit Ihrem Namen und Ihrer Partei.',
+      `Sie möchten Ihren Eintrag zurückziehen? <a href="${maskieren(rueckzugLink)}">Eintrag zurückziehen</a>`,
       'Fair für Kinder',
     ]),
   }

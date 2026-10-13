@@ -11,7 +11,7 @@ export default function Zurueckziehen({ params }: PageProps<'/zurueckziehen/[tok
     <Seite>
       <Titel>Eintrag zurückziehen</Titel>
       <p className="text-lg">
-        Dein Satz wird dann sofort gelöscht und nicht mehr angezeigt. Das lässt sich nicht rückgängig machen.
+        Ihr Satz wird dann sofort gelöscht und nicht mehr angezeigt. Das lässt sich nicht rückgängig machen.
       </p>
       <Suspense>
         {params.then(({ token }) => (

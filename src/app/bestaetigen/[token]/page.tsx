@@ -14,7 +14,7 @@ export default function Bestaetigen({ params }: PageProps<'/bestaetigen/[token]'
   return (
     <Seite>
       <Titel>Fast geschafft</Titel>
-      <p className="text-lg">Bitte bestätige mit einem Klick, dass du mitmachen möchtest. Danach schreibst du deinen Satz.</p>
+      <p className="text-lg">Bitte bestätigen Sie mit einem Klick, dass Sie mitmachen möchten. Danach schreiben Sie Ihren Satz.</p>
       <Suspense>
         {params.then(({ token }) => (
           <BestaetigenFormular token={token} />

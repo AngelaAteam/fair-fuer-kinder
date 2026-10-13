@@ -10,7 +10,7 @@ export default function CodeVerloren() {
   return (
     <Seite>
       <Titel>Code verloren?</Titel>
-      <p className="text-lg">Kein Problem. Wir prüfen deine Anfrage von Hand und schicken dir einen neuen Code.</p>
+      <p className="text-lg">Kein Problem. Wir prüfen Ihre Anfrage von Hand und schicken Ihnen einen neuen Code.</p>
       <CodeVerlorenFormular siteKey={turnstileSiteKey()} />
     </Seite>
   )

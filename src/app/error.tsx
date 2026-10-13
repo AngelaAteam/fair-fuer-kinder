@@ -7,7 +7,7 @@ export default function Fehler({ retry }: { error: Error & { digest?: string }; 
   return (
     <Seite>
       <Titel>Da ist etwas schiefgegangen</Titel>
-      <p className="text-lg">Bitte versuch es gleich noch einmal.</p>
+      <p className="text-lg">Bitte versuchen Sie es gleich noch einmal.</p>
       <Knopf type="button" onClick={() => retry()}>Noch einmal versuchen</Knopf>
     </Seite>
   )

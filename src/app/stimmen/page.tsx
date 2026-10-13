@@ -36,7 +36,7 @@ async function Liste() {
   const stimmen = await ladeFreigegebeneStimmen()
   return (
     <>
-      {vorschau && <RohbauHinweis>nur auf deinem Rechner sichtbar. Öffentlich erst ab {datumLang(ergebnisDatum)}.</RohbauHinweis>}
+      {vorschau && <RohbauHinweis>nur lokal beim Entwickeln sichtbar. Öffentlich erst ab {datumLang(ergebnisDatum)}.</RohbauHinweis>}
       <p className="text-lg">
         {stimmen.length === 0
           ? 'Hier erscheinen bald die ersten Stimmen.'

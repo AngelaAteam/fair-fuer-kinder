@@ -32,7 +32,7 @@ export function MitmachenFormular({ siteKey }: { siteKey: string }) {
         ref={codeFeld}
         id="code"
         label="Einladungscode"
-        hinweis="8 Zeichen, steht in deiner Einladung"
+        hinweis="8 Zeichen, steht in Ihrer Einladung"
         defaultValue={zustand.werte?.code}
         autoComplete="one-time-code"
         autoCapitalize="characters"
@@ -70,7 +70,7 @@ export function SatzFormular({ name, partei }: { name: string; partei: string })
           Ich, <span className="bg-gelb px-1">{name}</span>, bin für finanzielle Gerechtigkeit, weil …
         </label>
       </h1>
-      <p className="text-sm">Name und Partei ({partei}) stammen aus deinem Einladungscode.</p>
+      <p className="text-sm">Name und Partei ({partei}) stammen aus Ihrem Einladungscode.</p>
       <Fehler text={zustand.fehler} />
       <div className="flex flex-col gap-1">
         <textarea
@@ -126,7 +126,7 @@ export function CodeVerlorenFormular({ siteKey }: { siteKey: string }) {
         type="email"
         autoComplete="email"
         defaultValue={zustand.werte?.email}
-        hinweis="Am besten deine offizielle Bundestags-Adresse, dann geht die Prüfung schneller."
+        hinweis="Am besten Ihre offizielle Bundestags-Adresse, dann geht die Prüfung schneller."
         required
       />
       <Turnstile siteKey={siteKey} neu={zustand} />

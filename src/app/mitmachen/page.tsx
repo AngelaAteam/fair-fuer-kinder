@@ -12,7 +12,7 @@ export default function Mitmachen() {
     <Seite>
       <Titel>Mitmachen</Titel>
       <p className="text-lg">
-        Gib deinen persönlichen Einladungscode und eine E-Mail-Adresse ein. Wir schicken dir einen Link zur Bestätigung.
+        Geben Sie Ihren persönlichen Einladungscode und eine E-Mail-Adresse ein. Wir schicken Ihnen einen Link zur Bestätigung.
       </p>
       <MitmachenFormular siteKey={turnstileSiteKey()} />
       <Link href="/code-verloren" className="text-lg underline underline-offset-4">Code verloren?</Link>

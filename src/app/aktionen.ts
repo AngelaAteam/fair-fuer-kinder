@@ -19,8 +19,8 @@ import { menschGeprueft } from '@/lib/turnstile'
  */
 export type Zustand = { fehler?: string; werte?: Record<string, string> }
 
-const KEIN_MENSCH = 'Die Sicherheitsprüfung hat nicht geklappt. Bitte warte einen Moment und schick das Formular noch einmal ab.'
-const ZU_VIELE = 'Zu viele Versuche. Bitte warte eine Viertelstunde und versuch es dann noch einmal.'
+const KEIN_MENSCH = 'Die Sicherheitsprüfung hat nicht geklappt. Bitte warten Sie einen Moment und senden Sie das Formular noch einmal ab.'
+const ZU_VIELE = 'Zu viele Versuche. Bitte warten Sie eine Viertelstunde und versuchen Sie es dann noch einmal.'
 
 export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustand> {
   const werte = { code: String(form.get('code') ?? '').slice(0, 20), email: String(form.get('email') ?? '').slice(0, 254) }
@@ -30,8 +30,8 @@ export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustan
   const code = codeNormalisieren(werte.code)
   const email = eingabe.email(werte.email)
   // Tippfehler im Format zählen nicht als Fehlversuch — sie verraten nichts über gültige Codes
-  if (!code) return { fehler: 'Der Code hat 8 Zeichen aus Buchstaben und Ziffern. Bitte prüf deine Eingabe.', werte }
-  if (!email) return { fehler: 'Bitte gib eine gültige E-Mail-Adresse ein.', werte }
+  if (!code) return { fehler: 'Der Code hat 8 Zeichen aus Buchstaben und Ziffern. Bitte prüfen Sie Ihre Eingabe.', werte }
+  if (!email) return { fehler: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', werte }
 
   const doi = neuesToken()
   const [treffer] = await rpc<{ teilnahme_id: string; abgeordnete_name: string }[]>('code_einreichen', {
@@ -44,7 +44,7 @@ export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustan
     await fehlversuch('code')
     console.warn('[code] Fehlversuch')
     return {
-      fehler: 'Dieser Code ist ungültig oder wurde schon verwendet. Hast du ihn schon eingelöst, nutze den Link in deiner Bestätigungs-Mail.',
+      fehler: 'Dieser Code ist ungültig oder wurde schon verwendet. Haben Sie ihn schon eingelöst, nutzen Sie bitte den Link in Ihrer Bestätigungs-Mail.',
       werte,
     }
   }
@@ -54,7 +54,7 @@ export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustan
     await schicke(email, bestaetigungsMail(treffer.abgeordnete_name, link), link)
   } catch (e) {
     console.error('[mail] Bestätigung nicht verschickt:', (e as Error).message)
-    return { fehler: 'Die Mail konnte gerade nicht verschickt werden. Bitte versuch es gleich noch einmal.', werte }
+    return { fehler: 'Die Mail konnte gerade nicht verschickt werden. Bitte versuchen Sie es gleich noch einmal.', werte }
   }
   redirect('/mitmachen/postfach')
 }
@@ -67,10 +67,10 @@ export async function bestaetigen(_: Zustand, form: FormData): Promise<Zustand> 
   const sitzung = neuesToken()
   const ergebnis = await rpc<string>('doi_bestaetigen', { p_doi_hash: tokenHash(token), p_sitzung_hash: tokenHash(sitzung) })
   const meldungen: Record<string, string> = {
-    ungueltig: 'Dieser Link ist ungültig. Bitte nimm den Link aus der neuesten Mail.',
-    abgelaufen: 'Dieser Link ist abgelaufen. Gib deinen Code bitte noch einmal ein.',
+    ungueltig: 'Dieser Link ist ungültig. Bitte nutzen Sie den Link aus der neuesten Mail.',
+    abgelaufen: 'Dieser Link ist abgelaufen. Bitte geben Sie Ihren Code noch einmal ein.',
     vergeben: 'Dieser Code wurde inzwischen schon verwendet oder gesperrt.',
-    erledigt: 'Du hast deinen Satz schon abgeschickt. Danke!',
+    erledigt: 'Sie haben Ihren Satz schon abgeschickt. Danke!',
   }
   if (ergebnis !== 'ok') {
     if (ergebnis === 'ungueltig') await fehlversuch('bestaetigen')
@@ -87,12 +87,12 @@ export async function satzEinreichen(_: Zustand, form: FormData): Promise<Zustan
   if (!(await erlaubt('satz'))) return { fehler: ZU_VIELE, werte }
 
   const satz = eingabe.text(roh, eingabe.SATZ_MAX)
-  if (!satz) return { fehler: `Bitte schreib einen Satz mit höchstens ${eingabe.SATZ_MAX} Zeichen.`, werte }
-  if (form.get('einwilligung') !== 'ja') return { fehler: 'Bitte stimm der Veröffentlichung zu, sonst können wir deinen Satz nicht zeigen.', werte }
+  if (!satz) return { fehler: `Bitte schreiben Sie einen Satz mit höchstens ${eingabe.SATZ_MAX} Zeichen.`, werte }
+  if (form.get('einwilligung') !== 'ja') return { fehler: 'Bitte stimmen Sie der Veröffentlichung zu, sonst können wir Ihren Satz nicht zeigen.', werte }
 
   const speicher = await cookies()
   const sitzung = speicher.get(SITZUNG)?.value ?? ''
-  if (!istToken(sitzung)) return { fehler: 'Deine Sitzung ist abgelaufen. Öffne bitte den Link aus deiner Bestätigungs-Mail noch einmal.', werte }
+  if (!istToken(sitzung)) return { fehler: 'Ihre Sitzung ist abgelaufen. Bitte öffnen Sie den Link aus Ihrer Bestätigungs-Mail noch einmal.', werte }
 
   const rueckzug = neuesToken()
   const [eintrag] = await rpc<{ email: string; abgeordnete_name: string }[]>('satz_einreichen', {
@@ -100,7 +100,7 @@ export async function satzEinreichen(_: Zustand, form: FormData): Promise<Zustan
     p_satz: satz,
     p_rueckzug_hash: tokenHash(rueckzug),
   })
-  if (!eintrag) return { fehler: 'Deine Sitzung ist abgelaufen. Öffne bitte den Link aus deiner Bestätigungs-Mail noch einmal.', werte }
+  if (!eintrag) return { fehler: 'Ihre Sitzung ist abgelaufen. Bitte öffnen Sie den Link aus Ihrer Bestätigungs-Mail noch einmal.', werte }
   speicher.delete(SITZUNG)
 
   const link = appUrl(`/zurueckziehen/${rueckzug}`)
@@ -132,18 +132,18 @@ export async function codeVerloren(_: Zustand, form: FormData): Promise<Zustand>
     partei: String(form.get('partei') ?? '').slice(0, 100),
     email: String(form.get('email') ?? '').slice(0, 254),
   }
-  if (!(await erlaubt('codeVerloren'))) return { fehler: 'Zu viele Anfragen. Bitte versuch es in einer Stunde noch einmal.', werte }
+  if (!(await erlaubt('codeVerloren'))) return { fehler: 'Zu viele Anfragen. Bitte versuchen Sie es in einer Stunde noch einmal.', werte }
   if (!(await menschGeprueft(form))) return { fehler: KEIN_MENSCH, werte }
   const name = eingabe.text(werte.name, 200)
   const partei = eingabe.text(werte.partei, 100)
   const email = eingabe.email(werte.email)
-  if (!name || !partei) return { fehler: 'Bitte gib deinen Namen und deine Partei an.', werte }
-  if (!email) return { fehler: 'Bitte gib eine gültige E-Mail-Adresse ein.', werte }
+  if (!name || !partei) return { fehler: 'Bitte geben Sie Ihren Namen und Ihre Partei an.', werte }
+  if (!email) return { fehler: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', werte }
 
   const { error } = await db().from('code_anfragen').insert({ name, partei, email })
   if (error) {
     console.error('[db] code_anfragen:', error.code)
-    return { fehler: 'Das hat gerade nicht geklappt. Bitte versuch es gleich noch einmal.', werte }
+    return { fehler: 'Das hat gerade nicht geklappt. Bitte versuchen Sie es gleich noch einmal.', werte }
   }
   redirect('/code-verloren/danke')
 }

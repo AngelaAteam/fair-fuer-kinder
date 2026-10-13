@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: 'Zurückgezogen' }
 export default function Erledigt() {
   return (
     <Seite>
-      <Titel>Dein Eintrag ist zurückgezogen</Titel>
-      <p className="text-lg">Dein Satz ist gelöscht und erscheint nicht mehr auf der Seite.</p>
+      <Titel>Ihr Eintrag ist zurückgezogen</Titel>
+      <p className="text-lg">Ihr Satz ist gelöscht und erscheint nicht mehr auf der Seite.</p>
     </Seite>
   )
 }
