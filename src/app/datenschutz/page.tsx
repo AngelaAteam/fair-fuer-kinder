@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Datenschutzerklärung' }
 export default async function Rechtstext() {
   return (
     <Seite>
-      <Titel>Datenschutzerklärung</Titel>
+      <Titel>Datenschutz­erklärung</Titel>
       <Markdown text={await ladeRechtstext('datenschutz')} />
     </Seite>
   )

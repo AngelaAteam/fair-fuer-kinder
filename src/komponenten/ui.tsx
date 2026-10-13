@@ -14,7 +14,7 @@ export function Knopf({ className = '', ...rest }: ComponentProps<'button'>) {
 }
 
 export function Titel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <h1 className={`font-titel text-5xl uppercase leading-[0.95] hyphens-auto [overflow-wrap:anywhere] ${className}`}>{children}</h1>
+  return <h1 className={`font-titel text-5xl uppercase leading-[0.95] hyphens-manual [overflow-wrap:break-word] ${className}`}>{children}</h1>
 }
 
 export function Seite({ children, farbe = 'weiss' }: { children: ReactNode; farbe?: 'weiss' | 'gruen' }) {
