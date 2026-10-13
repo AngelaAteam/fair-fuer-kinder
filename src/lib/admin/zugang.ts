@@ -39,4 +39,10 @@ export async function verlangeAdmin(): Promise<{ email: string }> {
   return { email: user.email! }
 }
 
+/** Hat die Person schon eine App verbunden, ist aber noch nicht mit 2FA angemeldet? */
+export async function brauchtZweiFaktor(sb: Awaited<ReturnType<typeof adminSupabase>>): Promise<boolean> {
+  const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel()
+  return data?.nextLevel === 'aal2' && data.currentLevel !== 'aal2'
+}
+
 export { vorschau as adminVorschau }

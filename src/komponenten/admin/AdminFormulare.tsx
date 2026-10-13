@@ -32,7 +32,7 @@ export function CsvImport() {
     setVorschau(null)
     setMeldung({})
     if (!datei) return
-    if (datei.size > 2_000_000) return setMeldung({ fehler: 'Datei zu groß (max. 2 MB).' })
+    if (datei.size > 200_000) return setMeldung({ fehler: 'Datei zu groß (max. 200 KB).' })
     const text = await datei.text()
     setInhalt(text)
     starte(async () => setVorschau(await csvPruefen(text)))

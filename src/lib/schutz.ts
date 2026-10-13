@@ -13,9 +13,9 @@ export const GRENZEN = {
   // code, bestaetigen, zurueckziehen, anmelden: zählen nur Fehlversuche (siehe fehlversuch)
   code: { max: 10, sekunden: 15 * 60 },
   bestaetigen: { max: 10, sekunden: 15 * 60 },
-  satz: { max: 10, sekunden: 15 * 60 },
+  satz: { max: 10, sekunden: 15 * 60 }, // zählt nur Fehlversuche (ungültige Sitzung)
   zurueckziehen: { max: 10, sekunden: 15 * 60 },
-  codeVerloren: { max: 3, sekunden: 60 * 60 },
+  codeVerloren: { max: 20, sekunden: 60 * 60 }, // großzügig: Bundestagsbüros teilen sich vermutlich eine Adresse
   anmelden: { max: 5, sekunden: 15 * 60 },
   zweiFaktor: { max: 5, sekunden: 15 * 60 },
   zugangAnfordern: { max: 3, sekunden: 60 * 60 },
@@ -52,6 +52,14 @@ const ALARM: Partial<Record<Aktion, { max: number; sekunden: number; text: strin
   bestaetigen: { max: 30, sekunden: 10 * 60, text: 'ungültige Bestätigungslinks' },
   anmelden: { max: 10, sekunden: 10 * 60, text: 'fehlgeschlagene Admin-Anmeldungen' },
   zweiFaktor: { max: 10, sekunden: 10 * 60, text: 'falsche 2FA-Codes im Admin' },
+}
+
+/** Grenze für einen festen Schlüssel statt pro Besucher (z. B. pro Code) */
+export async function schluesselGesperrt(schluessel: string, max: number, sekunden: number): Promise<boolean> {
+  return rpc<boolean>('rate_limit_gesperrt', { p_schluessel: schluessel, p_max: max, p_sekunden: sekunden })
+}
+export async function schluesselZaehlen(schluessel: string, max: number, sekunden: number): Promise<void> {
+  await rpc<boolean>('rate_limit', { p_schluessel: schluessel, p_max: max, p_sekunden: sekunden })
 }
 
 /** Einen Fehlversuch zählen (pro Besucher und insgesamt) */

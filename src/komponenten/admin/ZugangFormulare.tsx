@@ -75,11 +75,12 @@ function CodeFeld() {
   )
 }
 
-export function ZweiFaktorFormular() {
+export function ZweiFaktorFormular({ weiter }: { weiter?: '/admin/passwort' }) {
   const [z, aktion] = useActionState(zweiFaktorPruefen, start)
   return (
     <form action={aktion} className="flex flex-col gap-5">
       <Fehler text={z.fehler} />
+      {weiter && <input type="hidden" name="weiter" value={weiter} />}
       <CodeFeld />
       <SendenKnopf>Bestätigen</SendenKnopf>
     </form>

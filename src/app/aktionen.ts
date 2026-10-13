@@ -8,7 +8,7 @@ import { db, rpc } from '@/lib/db'
 import * as eingabe from '@/lib/eingaben'
 import { appUrl, schicke } from '@/lib/mail'
 import { bestaetigungsMail, eingangsMail } from '@/lib/mailtexte'
-import { erlaubt, fehlversuch, gesperrt } from '@/lib/schutz'
+import { erlaubt, fehlversuch, gesperrt, schluesselGesperrt, schluesselZaehlen } from '@/lib/schutz'
 import { SITZUNG } from '@/lib/sitzung'
 import { menschGeprueft } from '@/lib/turnstile'
 
@@ -33,9 +33,15 @@ export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustan
   if (!code) return { fehler: 'Der Code hat 8 Zeichen aus Buchstaben und Ziffern. Bitte prüfen Sie Ihre Eingabe.', werte }
   if (!email) return { fehler: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', werte }
 
+  const hash = codeHash(code, process.env.CODE_GEHEIMNIS ?? '')
+  // Pro Code höchstens 5 Bestätigungsmails pro Stunde: Wer einen fremden Code kennt,
+  // kann so weder Postfächer fluten noch die echte Bestätigung dauernd verdrängen.
+  const proCode = `codeTreffer:${hash.slice(0, 32)}`
+  if (await schluesselGesperrt(proCode, 5, 60 * 60)) return { fehler: 'Für diesen Code wurden gerade schon mehrere Mails verschickt. Bitte prüfen Sie Ihr Postfach oder versuchen Sie es in einer Stunde.', werte }
+
   const doi = neuesToken()
   const [treffer] = await rpc<{ teilnahme_id: string; abgeordnete_name: string }[]>('code_einreichen', {
-    p_code_hash: codeHash(code, process.env.CODE_GEHEIMNIS ?? ''),
+    p_code_hash: hash,
     p_email: email,
     p_doi_hash: tokenHash(doi),
   })
@@ -49,6 +55,7 @@ export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustan
     }
   }
 
+  await schluesselZaehlen(proCode, 5, 60 * 60)
   const link = appUrl(`/bestaetigen/${doi}`)
   try {
     await schicke(email, bestaetigungsMail(treffer.abgeordnete_name, link), link)
@@ -84,7 +91,7 @@ export async function bestaetigen(_: Zustand, form: FormData): Promise<Zustand> 
 export async function satzEinreichen(_: Zustand, form: FormData): Promise<Zustand> {
   const roh = String(form.get('satz') ?? '').slice(0, 2000)
   const werte = { satz: roh.slice(0, eingabe.SATZ_MAX) }
-  if (!(await erlaubt('satz'))) return { fehler: ZU_VIELE, werte }
+  if (await gesperrt('satz')) return { fehler: ZU_VIELE, werte }
 
   const satz = eingabe.text(roh, eingabe.SATZ_MAX)
   if (!satz) return { fehler: `Bitte schreiben Sie einen Satz mit höchstens ${eingabe.SATZ_MAX} Zeichen.`, werte }
@@ -92,7 +99,10 @@ export async function satzEinreichen(_: Zustand, form: FormData): Promise<Zustan
 
   const speicher = await cookies()
   const sitzung = speicher.get(SITZUNG)?.value ?? ''
-  if (!istToken(sitzung)) return { fehler: 'Ihre Sitzung ist abgelaufen. Bitte öffnen Sie den Link aus Ihrer Bestätigungs-Mail noch einmal.', werte }
+  if (!istToken(sitzung)) {
+    await fehlversuch('satz')
+    return { fehler: 'Ihre Sitzung ist abgelaufen. Bitte öffnen Sie den Link aus Ihrer Bestätigungs-Mail noch einmal.', werte }
+  }
 
   const rueckzug = neuesToken()
   const [eintrag] = await rpc<{ email: string; abgeordnete_name: string }[]>('satz_einreichen', {
@@ -100,7 +110,10 @@ export async function satzEinreichen(_: Zustand, form: FormData): Promise<Zustan
     p_satz: satz,
     p_rueckzug_hash: tokenHash(rueckzug),
   })
-  if (!eintrag) return { fehler: 'Ihre Sitzung ist abgelaufen. Bitte öffnen Sie den Link aus Ihrer Bestätigungs-Mail noch einmal.', werte }
+  if (!eintrag) {
+    await fehlversuch('satz')
+    return { fehler: 'Ihre Sitzung ist abgelaufen. Bitte öffnen Sie den Link aus Ihrer Bestätigungs-Mail noch einmal.', werte }
+  }
   speicher.delete(SITZUNG)
 
   const link = appUrl(`/zurueckziehen/${rueckzug}`)

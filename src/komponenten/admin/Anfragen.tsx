@@ -33,6 +33,8 @@ export function Anfragen({ anfragen, personen }: { anfragen: Anfrage[]; personen
         {anfragen.map((a) => {
           const passend = vorschlaege(a, personen)
           const gewaehlt = auswahl[a.id] ?? passend[0]?.id ?? ''
+          const person = personen.find((p) => p.id === gewaehlt)
+          const plausibel = a.email.toLowerCase().endsWith('@bundestag.de') || a.email.toLowerCase() === person?.email?.toLowerCase()
           return (
             <li key={a.id} className="flex flex-col gap-3 border-2 border-black p-4">
               <p>
@@ -53,8 +55,21 @@ export function Anfragen({ anfragen, personen }: { anfragen: Anfrage[]; personen
                   </optgroup>
                 </select>
               </label>
+              {gewaehlt && !plausibel && (
+                <p className="border-2 border-black bg-gelb p-3 text-sm font-semibold">
+                  Vorsicht: {a.email} ist weder die hinterlegte Adresse noch eine @bundestag.de-Adresse. So könnte jemand fremde Codes
+                  abgreifen. Bitte vorher im Büro anrufen und nachfragen.
+                </p>
+              )}
               <div className="flex flex-wrap gap-2">
-                <button className={kleinKnopfHaupt} disabled={laeuft || !gewaehlt} onClick={() => ausfuehren(() => anfrageZuordnen(a.id, gewaehlt))}>
+                <button
+                  className={kleinKnopfHaupt}
+                  disabled={laeuft || !gewaehlt}
+                  onClick={() => {
+                    if (!plausibel && !confirm(`Wirklich einen Code von ${person?.name} an ${a.email} schicken? Nur, wenn du das im Büro geprüft hast.`)) return
+                    ausfuehren(() => anfrageZuordnen(a.id, gewaehlt, !plausibel))
+                  }}
+                >
                   Neuen Code an {a.email} senden
                 </button>
                 <button className={kleinKnopf} disabled={laeuft} onClick={() => confirm('Anfrage ablehnen?') && ausfuehren(() => anfrageAblehnen(a.id))}>Ablehnen</button>

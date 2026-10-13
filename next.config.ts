@@ -46,7 +46,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false, // verrät nicht, womit die Seite gebaut ist
   experimental: {
-    serverActions: { bodySizeLimit: '3mb' }, // CSV-Import (max. 2 MB)
+    serverActions: { bodySizeLimit: '256kb' }, // reicht für den CSV-Import (max. 200 KB); öffentliche Formulare brauchen nur wenige KB
   },
   async headers() {
     return [

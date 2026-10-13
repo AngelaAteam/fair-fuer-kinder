@@ -227,3 +227,15 @@ test('Datensparsamkeit: Zurückziehen löscht auch die E-Mail; Aufräumen lösch
   assert.equal(await wert(`select count(*)::int from teilnahmen where status = 'unbestaetigt'`), 0)
   assert.equal(await wert('select count(*)::int from code_anfragen'), 1, 'offene Anfragen bleiben')
 })
+
+test('Review: Original-Satz bleibt bei Korrektur erhalten; Versand-Reservierung nur einmal', async () => {
+  const doi = neuesToken()
+  const sitzung = neuesToken()
+  await einreichen(code, 'erika@example.com', doi)
+  await bestaetigen(doi, sitzung)
+  await db.query('select * from satz_einreichen($1, $2, $3)', [tokenHash(sitzung), 'Orginal mit Tipfehler.', tokenHash(neuesToken())])
+  await db.exec(`update teilnahmen set satz = 'Original ohne Tippfehler.'`)
+  assert.equal(await wert('select satz_original from teilnahmen'), 'Orginal mit Tipfehler.')
+  assert.equal(await wert('select versand_reservieren($1)', [personId]), true)
+  assert.equal(await wert('select versand_reservieren($1)', [personId]), null, 'zweiter Klick: schon reserviert')
+})

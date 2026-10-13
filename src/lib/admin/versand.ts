@@ -5,7 +5,7 @@ import { appUrl, schicke } from '../mail'
 import { einladungsMail, erinnerungsMail, neuerCodeMail } from '../mailtexte'
 
 export type Art = 'einladung' | 'erinnerung' | 'neu'
-export type Versandergebnis = 'ok' | 'hat_teilgenommen' | 'keine_email' | 'mailfehler'
+export type Versandergebnis = 'ok' | 'hat_teilgenommen' | 'keine_email' | 'mailfehler' | 'laeuft'
 type Person = { id: string; name: string; email: string | null }
 
 const VORLAGEN = { einladung: einladungsMail, erinnerung: erinnerungsMail, neu: neuerCodeMail }
@@ -28,6 +28,8 @@ export async function codeSenden(person: Person, art: Art, an?: string): Promise
   const ziel = an ?? person.email
   if (!ziel) return 'keine_email'
   if (await hatTeilgenommen(person.id)) return 'hat_teilgenommen'
+  // Doppelklick / zweiter Versand-Lauf: Diese Person wird gerade schon angeschrieben
+  if (!(await rpc<boolean | null>('versand_reservieren', { p_id: person.id }))) return 'laeuft'
 
   const code = neuerCode()
   const link = appUrl(`/mitmachen#code=${code}`)
@@ -36,6 +38,7 @@ export async function codeSenden(person: Person, art: Art, an?: string): Promise
     await schicke(ziel, mail, link)
   } catch (e) {
     console.error(`[versand] ${art} nicht verschickt:`, (e as Error).message)
+    await db().from('abgeordnete').update({ versand_sperre: null }).eq('id', person.id) // gleich erneut versuchen dürfen
     return 'mailfehler'
   }
   const ergebnis = await rpc<string>('code_neu', {

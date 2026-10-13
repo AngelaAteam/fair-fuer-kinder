@@ -3,7 +3,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { redirect } from 'next/navigation'
 import { adminSupabase } from '@/lib/admin/supabase'
-import { istAdminEmail, verlangeAnmeldung } from '@/lib/admin/zugang'
+import { brauchtZweiFaktor, istAdminEmail, verlangeAnmeldung } from '@/lib/admin/zugang'
 import * as eingabe from '@/lib/eingaben'
 import { appUrl, schicke } from '@/lib/mail'
 import { adminZugangsMail } from '@/lib/mailtexte'
@@ -87,6 +87,9 @@ export async function zugangEinloesen(_: Zustand, form: FormData): Promise<Zusta
 
 export async function passwortSetzen(_: Zustand, form: FormData): Promise<Zustand> {
   const { sb } = await verlangeAnmeldung()
+  // Ist die Authenticator-App schon verbunden, braucht auch eine Passwort-Änderung den 2FA-Code.
+  // Sonst könnte jemand mit Zugriff aufs Postfach (Passwort-vergessen-Link) die Admin aussperren.
+  if (await brauchtZweiFaktor(sb)) return { fehler: 'Bitte zuerst den Code aus deiner Authenticator-App eingeben.' }
   const passwort = String(form.get('passwort') ?? '')
   if (passwort.length < 12 || passwort.length > 200) return { fehler: 'Das Passwort braucht mindestens 12 Zeichen.' }
   if (passwort !== form.get('wiederholung')) return { fehler: 'Die beiden Eingaben stimmen nicht überein.' }
@@ -129,7 +132,7 @@ export async function zweiFaktorPruefen(_: Zustand, form: FormData): Promise<Zus
     return { fehler: 'Der Code stimmt nicht. Nimm den aktuellen aus der App.' }
   }
   console.info('[admin] Anmeldung mit 2FA')
-  redirect('/admin')
+  redirect(form.get('weiter') === '/admin/passwort' ? '/admin/passwort' : '/admin')
 }
 
 export async function abmelden(): Promise<void> {

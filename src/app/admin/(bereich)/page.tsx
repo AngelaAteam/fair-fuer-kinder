@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { CodeNachschlagen } from '@/komponenten/admin/AdminFormulare'
 import { verlangeAdmin } from '@/lib/admin/zugang'
-import { rpc } from '@/lib/db'
+import { db, rpc } from '@/lib/db'
 
 export const metadata: Metadata = { title: 'Admin' }
 
@@ -19,7 +19,10 @@ export default function Uebersicht() {
 
 async function Inhalt() {
   await verlangeAdmin()
-  const [z] = await rpc<Zahlen[]>('admin_uebersicht', {})
+  const [[z], { data: protokoll }] = await Promise.all([
+    rpc<Zahlen[]>('admin_uebersicht', {}),
+    db().from('admin_protokoll').select('id, zeit, admin, aktion').order('zeit', { ascending: false }).limit(15),
+  ])
   const kacheln: [string, number, string][] = [
     ['Eingeladen', z.eingeladen, 'Personen in der Liste'],
     ['Versendet', z.versendet, 'Einladung per Mail oder Brief raus'],
@@ -45,6 +48,21 @@ async function Inhalt() {
         {z.unzustellbar > 0 && <li><Link href="/admin/personen" className="underline">{z.unzustellbar} Mails unzustellbar → Brief-Export</Link></li>}
         <li className="text-sm">Abgelehnt: {z.abgelehnt} · Zurückgezogen: {z.zurueckgezogen}</li>
       </ul>
+      <section className="flex flex-col gap-3 border-t-2 border-black pt-6">
+        <h2 className="font-titel text-3xl uppercase">Letzte Admin-Aktionen</h2>
+        <p className="text-sm">Alles, was im Admin passiert, wird mit Zeit und Person gespeichert. Korrigierte Sätze behalten ihr Original.</p>
+        {(protokoll ?? []).length === 0 ? (
+          <p>Noch nichts.</p>
+        ) : (
+          <ul className="text-sm">
+            {protokoll!.map((e) => (
+              <li key={e.id}>
+                {new Date(e.zeit).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} · {e.admin} · {e.aktion.replace(/_/g, ' ')}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="flex flex-col gap-3 border-t-2 border-black pt-6">
         <h2 className="font-titel text-3xl uppercase">Wem gehört dieser Code?</h2>
         <p className="text-sm">Jemand liest dir am Telefon einen Code vor? Gib ihn hier ein.</p>
