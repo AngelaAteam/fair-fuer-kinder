@@ -36,8 +36,14 @@ async function Liste() {
   const stimmen = await ladeFreigegebeneStimmen()
   return (
     <>
-      {vorschau && <RohbauHinweis>Vorschau mit Beispieldaten. Öffentlich erst ab {datumLang(ergebnisDatum)}.</RohbauHinweis>}
-      <p className="text-lg">{stimmen.length} Abgeordnete machen sich stark.</p>
+      {vorschau && <RohbauHinweis>nur auf deinem Rechner sichtbar. Öffentlich erst ab {datumLang(ergebnisDatum)}.</RohbauHinweis>}
+      <p className="text-lg">
+        {stimmen.length === 0
+          ? 'Hier erscheinen bald die ersten Stimmen.'
+          : stimmen.length === 1
+            ? 'Eine Abgeordnete oder ein Abgeordneter macht sich stark.'
+            : `${stimmen.length} Abgeordnete machen sich stark.`}
+      </p>
       <Teilen titel="Fair für Kinder" text="Abgeordnete machen sich stark für finanzielle Gerechtigkeit für Alleinerziehende-Familien." />
       <ul className="flex flex-col gap-4">
         {stimmen.map((s) => (

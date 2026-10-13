@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 // Button-Stil von fairfuerkinder.de: eckig, Großbuchstaben, schwarze Schrift auf Magenta (6,6:1)
 const knopf =
-  'inline-flex min-h-12 items-center justify-center bg-magenta px-6 py-3 font-titel text-2xl uppercase tracking-wide text-black hover:bg-black hover:text-white'
+  'inline-flex min-h-12 items-center justify-center bg-magenta px-6 py-3 font-titel text-2xl uppercase tracking-wide text-black hover:bg-black hover:text-white disabled:cursor-wait disabled:opacity-70'
 
 export function KnopfLink({ className = '', ...rest }: ComponentProps<typeof Link>) {
   return <Link className={`${knopf} ${className}`} {...rest} />
@@ -46,7 +46,7 @@ export function Feld({
   )
 }
 
-// Nur im Rohbau: zeigt, dass Formulare noch nichts speichern
+// Hinweis nur für die Vorschau / den Testbetrieb
 export function RohbauHinweis({ children }: { children: ReactNode }) {
-  return <p className="border-2 border-dashed border-black bg-gelb p-3 text-sm">Rohbau: {children}</p>
+  return <p className="border-2 border-dashed border-black bg-gelb p-3 text-sm">Vorschau: {children}</p>
 }
