@@ -74,11 +74,13 @@ function eintragen(blatt, e) {
   if (zeileVon(blatt, e.id)) return { ok: true, schon: true } // doppelt geschickt: nichts tun
   const r = blatt.getLastRow() + 1
   blatt.getRange(r, 1, 1, 6).setValues([[e.id, e.eingang, e.name, e.partei, e.email, e.zitat || ''].map(alsText)])
+  // Deutsche Sheets trennen Formel-Argumente mit Semikolon, englische mit Komma
+  const t = /^en/.test(SpreadsheetApp.getActive().getSpreadsheetLocale()) ? ',' : ';'
   blatt.getRange(r, 7).setFormula(
-    `=IF(E${r}="","",IFERROR(IF(COUNTIF('Zugelassene Domains'!A:A,"@"&REGEXEXTRACT(LOWER(E${r}),"@([^@]+)$"))>0,"ja","nein"),"nein"))`,
+    `=IF(E${r}=""${t}""${t}IFERROR(IF(COUNTIF('Zugelassene Domains'!A:A${t}"@"&REGEXEXTRACT(LOWER(E${r})${t}"@([^@]+)$"))>0${t}"ja"${t}"nein")${t}"nein"))`,
   )
   blatt.getRange(r, 8).setFormula(
-    `=IF(C${r}="","",IF(SUMPRODUCT((Abgeordnete!$B$2:$B$2000<>"")*ISNUMBER(SEARCH(Abgeordnete!$B$2:$B$2000,C${r}))*ISNUMBER(SEARCH(Abgeordnete!$A$2:$A$2000,C${r})))>0,"ja","nein"))`,
+    `=IF(C${r}=""${t}""${t}IF(SUMPRODUCT((Abgeordnete!$B$2:$B$2000<>"")*ISNUMBER(SEARCH(Abgeordnete!$B$2:$B$2000${t}C${r}))*ISNUMBER(SEARCH(Abgeordnete!$A$2:$A$2000${t}C${r})))>0${t}"ja"${t}"nein"))`,
   )
   blatt.getRange(r, SPALTE.status).setValue('registriert')
   return { ok: true }
