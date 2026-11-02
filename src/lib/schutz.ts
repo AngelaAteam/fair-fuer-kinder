@@ -10,10 +10,9 @@ import { schicke } from './mail'
  * nur ihr Fingerabdruck mit einem Geheimnis vom Server.
  */
 export const GRENZEN = {
-  // mitmachen, bestaetigen, zurueckziehen, satz, anmelden, zweiFaktor: zählen nur Fehlversuche (siehe fehlversuch)
-  mitmachen: { max: 10, sekunden: 15 * 60 },
+  // bestaetigen, zurueckziehen, anmelden, zweiFaktor: zählen nur Fehlversuche (siehe fehlversuch)
+  eintragen: { max: 30, sekunden: 15 * 60 }, // zählt jeden Eintrag — großzügig, Bundestagsbüros teilen sich vermutlich eine Adresse
   bestaetigen: { max: 10, sekunden: 15 * 60 },
-  satz: { max: 10, sekunden: 15 * 60 }, // zählt nur Fehlversuche (ungültige Sitzung)
   zurueckziehen: { max: 10, sekunden: 15 * 60 },
   anmelden: { max: 5, sekunden: 15 * 60 },
   zweiFaktor: { max: 5, sekunden: 15 * 60 },
@@ -52,7 +51,7 @@ export async function gesperrt(aktion: Aktion): Promise<boolean> {
  * z. B. ein Angriff von vielen Adressen gleichzeitig. Höchstens eine Mail pro Stunde und Art.
  */
 const ALARM: Partial<Record<Aktion, { max: number; sekunden: number; text: string }>> = {
-  mitmachen: { max: 30, sekunden: 10 * 60, text: 'abgewiesene Anmeldungen (nicht zugelassene Adressen)' },
+  eintragen: { max: 60, sekunden: 10 * 60, text: 'neue Einträge (ungewöhnlich viele, vielleicht Spam)' },
   bestaetigen: { max: 30, sekunden: 10 * 60, text: 'ungültige Bestätigungslinks' },
   anmelden: { max: 10, sekunden: 10 * 60, text: 'fehlgeschlagene Admin-Anmeldungen' },
   zweiFaktor: { max: 10, sekunden: 10 * 60, text: 'falsche 2FA-Codes im Admin' },
@@ -69,6 +68,11 @@ export async function schluesselZaehlen(schluessel: string, max: number, sekunde
 /** Einen Fehlversuch zählen (pro Besucher und insgesamt) */
 export async function fehlversuch(aktion: Aktion): Promise<void> {
   await erlaubt(aktion)
+  await auffaellig(aktion)
+}
+
+/** Über alle Besucher zählen und bei Auffälligkeit Alarm schlagen */
+export async function auffaellig(aktion: Aktion): Promise<void> {
   const a = ALARM[aktion]
   if (!a) return
   const unauffaellig = await rpc<boolean>('rate_limit', { p_schluessel: `gesamt:${aktion}`, p_max: a.max, p_sekunden: a.sekunden })

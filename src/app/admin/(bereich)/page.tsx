@@ -6,7 +6,7 @@ import { db, rpc } from '@/lib/db'
 
 export const metadata: Metadata = { title: 'Admin' }
 
-type Zahlen = Record<'liste' | 'versendet' | 'unzustellbar' | 'bestaetigt' | 'wartet' | 'freigegeben' | 'abgelehnt' | 'zurueckgezogen', number>
+type Zahlen = Record<'unbestaetigt' | 'eingereicht' | 'freigegeben' | 'abgelehnt' | 'zurueckgezogen' | 'nicht_im_sheet', number>
 
 export default function Uebersicht() {
   return (
@@ -23,12 +23,13 @@ async function Inhalt() {
     db().from('admin_protokoll').select('id, zeit, admin, aktion').order('zeit', { ascending: false }).limit(15),
   ])
   const kacheln: [string, number, string][] = [
-    ['Abgeordnete', z.liste, 'in der Liste aus dem Google Sheet'],
-    ['Eingeladen', z.versendet, 'Einladungs-Mail verschickt'],
-    ['Bestätigt', z.bestaetigt, 'Mail-Link angeklickt (Name belegt)'],
-    ['Wartet auf Prüfung', z.wartet, 'Satz geschrieben, noch nicht freigegeben'],
-    ['Freigegeben', z.freigegeben, 'öffentlich sichtbar (ab Ergebnis-Datum)'],
+    ['Unbestätigt', z.unbestaetigt, 'eingetragen, Mail-Link noch nicht geklickt'],
+    ['Bestätigt', z.eingereicht, 'wartet auf deine Prüfung im Sheet'],
+    ['Freigegeben', z.freigegeben, 'öffentlich ab dem Ergebnis-Datum'],
+    ['Abgelehnt', z.abgelehnt, 'wird nicht veröffentlicht'],
+    ['Zurückgezogen', z.zurueckgezogen, 'Satz und Daten gelöscht'],
   ]
+
   return (
     <div className="flex flex-col gap-8">
       <h1 className="font-titel text-5xl uppercase">Übersicht</h1>
@@ -41,11 +42,12 @@ async function Inhalt() {
           </li>
         ))}
       </ol>
-      <ul className="flex flex-col gap-1">
-        {z.wartet > 0 && <li><Link href="/admin/eintraege" className="underline">{z.wartet} Einträge warten auf deine Prüfung →</Link></li>}
-        {z.unzustellbar > 0 && <li><Link href="/admin/personen" className="underline">{z.unzustellbar} Einladungen kamen als unzustellbar zurück →</Link></li>}
-        <li className="text-sm">Abgelehnt: {z.abgelehnt} · Zurückgezogen: {z.zurueckgezogen}</li>
-      </ul>
+      {z.nicht_im_sheet > 0 && (
+        <p className="border-2 border-black bg-gelb p-3">
+          {z.nicht_im_sheet} Einträge oder Rückzüge sind noch nicht im Google Sheet angekommen. Die Seite versucht es alle 15 Minuten
+          erneut; sofort geht es unter <Link href="/admin/eintraege" className="underline">Einträge & Freigaben</Link>.
+        </p>
+      )}
       <section className="flex flex-col gap-3 border-t-2 border-black pt-6">
         <h2 className="font-titel text-3xl uppercase">Letzte Admin-Aktionen</h2>
         <p className="text-sm">Alles, was im Admin passiert, wird mit Zeit und Person gespeichert. Korrigierte Sätze behalten ihr Original.</p>

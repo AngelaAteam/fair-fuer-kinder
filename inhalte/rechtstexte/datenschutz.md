@@ -6,13 +6,11 @@
 
 ## 2. Worum geht es auf dieser Seite?
 
-Abgeordnete des Deutschen Bundestags (oder ihre Büros) wählen ihren Namen aus der Liste der Abgeordneten, bestätigen eine dienstliche E-Mail-Adresse und sprechen sich öffentlich mit einem Satz für finanzielle Gerechtigkeit für Alleinerziehende-Familien aus.
+Abgeordnete des Deutschen Bundestags (oder ihre Büros) tragen Namen, Partei, E-Mail-Adresse und einen Satz ein, bestätigen den Eintrag per E-Mail und sprechen sich so öffentlich für finanzielle Gerechtigkeit für Alleinerziehende-Familien aus.
 
 ## 3. Welche Daten verarbeiten wir — und warum?
 
-**Liste der Abgeordneten.** Vorname, Nachname, akademischer Titel, Partei, Fraktion und ggf. dienstliche E-Mail-Adresse der Mitglieder des Deutschen Bundestags. Diese Angaben stammen aus öffentlich zugänglichen Quellen ([Quelle, z. B. bundestag.de]). Wir nutzen sie, damit Abgeordnete sich auf der Seite auswählen können, und um Einladungen zu verschicken. Rechtsgrundlage: berechtigtes Interesse an der Ansprache von Mandatsträgerinnen und Mandatsträgern zu einem politischen Anliegen (Art. 6 Abs. 1 lit. f DSGVO).
-
-**Teilnahme.** Wenn Sie mitmachen, verarbeiten wir die von Ihnen angegebene dienstliche E-Mail-Adresse (für die Bestätigung, die Eingangsbestätigung und um zu prüfen, ob sie zur gewählten Person bzw. ihrem Büro gehört) und Ihren Satz. Wir akzeptieren nur Adressen bestimmter Domains (z. B. @bundestag.de). Rechtsgrundlage: Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).
+**Teilnahme.** Wenn Sie mitmachen, verarbeiten wir Ihren Namen, Ihre Partei, Ihre E-Mail-Adresse und Ihren Satz. Die E-Mail-Adresse brauchen wir für die Bestätigung, die Eingangsbestätigung und um vor der Veröffentlichung zu prüfen, ob der Eintrag von einer offiziellen Adresse (z. B. @bundestag.de) stammt. Zur Prüfung gleichen wir Ihren Namen mit der öffentlichen Liste der Mitglieder des Deutschen Bundestags ab. Rechtsgrundlage: Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).
 
 **Veröffentlichung.** Mit Ihrer ausdrücklichen Einwilligung veröffentlichen wir Ihren Namen, Ihre Partei und Ihren Satz auf dieser Seite, frühestens ab dem angekündigten Datum und erst nach unserer Prüfung. Ihre E-Mail-Adresse wird nie veröffentlicht.
 
@@ -24,16 +22,15 @@ Wir setzen nur technisch notwendige Cookies: ein Sitzungs-Cookie, solange Sie Ih
 
 ## 5. Wie lange speichern wir?
 
-- Nicht bestätigte Anmeldungen: höchstens 3 Tage.
-- Zurückgezogene Einträge: Satz und E-Mail-Adresse werden sofort gelöscht.
-- E-Mail-Adresse bei eingereichten Einträgen: 30 Tage nach Eingang.
+- Nicht bestätigte Einträge (mit Satz und Adresse): höchstens 3 Tage.
+- Zurückgezogene Einträge: Name, Partei, Satz und E-Mail-Adresse werden sofort gelöscht, auch in unserer Prüfliste.
 - Alle übrigen Daten: bis zum Ende der Kampagne, spätestens [Datum]. Danach löschen wir sie.
 
 ## 6. Dienstleister
 
 - **Hosting:** DigitalOcean LLC, Server in Frankfurt am Main (Deutschland). [Auftragsverarbeitungsvertrag]
 - **Datenbank:** Supabase Inc., Rechenzentrum in Irland (EU). [Auftragsverarbeitungsvertrag; Übermittlung in die USA möglich, abgesichert durch EU-Standardvertragsklauseln]
-- **E-Mail-Versand:** Google Workspace (Google Ireland Ltd.). [Auftragsverarbeitungsvertrag]
+- **E-Mail-Versand und Prüfliste:** Google Workspace (Google Ireland Ltd.). Bestätigte Einträge (Name, Partei, E-Mail-Adresse, Satz) werden zur Prüfung in einer Tabelle (Google Sheets) gespeichert, auf die nur die Initiative Zugriff hat. [Auftragsverarbeitungsvertrag]
 - **Schutz vor Angriffen und automatisierten Zugriffen (Cloudflare Turnstile, ggf. Cloudflare-Netzwerk):** Cloudflare Inc. Beim Absenden der Formulare prüft Cloudflare technische Merkmale Ihres Browsers, um Menschen von Programmen zu unterscheiden. Rechtsgrundlage: berechtigtes Interesse am Schutz der Seite (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert.
 
 Schriften liegen auf unserem eigenen Server; es werden keine Daten an Google Fonts übertragen.

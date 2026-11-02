@@ -4,9 +4,8 @@ import { kleinKnopf } from '@/komponenten/ui'
 
 const MENUE = [
   ['/admin', 'Übersicht'],
-  ['/admin/eintraege', 'Einträge prüfen'],
-  ['/admin/personen', 'Abgeordnete & Einladungen'],
-  ['/admin/einstellungen', 'Texte, Datum & Listen'],
+  ['/admin/eintraege', 'Einträge & Freigaben'],
+  ['/admin/einstellungen', 'Texte, Datum & Einladung'],
 ] as const
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

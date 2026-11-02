@@ -1,5 +1,5 @@
 [Unit]
-Description=Fair für Kinder – Listen alle 15 Minuten abgleichen
+Description=Fair für Kinder – Google Sheet alle 15 Minuten nachziehen
 
 [Timer]
 OnBootSec=2min

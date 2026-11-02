@@ -1,0 +1,15 @@
+# Trägt bestätigte Einträge und Rückzüge nach, die beim ersten Versuch nicht ins Google Sheet kamen.
+[Unit]
+Description=Fair für Kinder – Google Sheet nachziehen
+After=fair-fuer-kinder.service
+
+[Service]
+Type=oneshot
+User=ffk
+Group=ffk
+EnvironmentFile=/etc/fair-fuer-kinder/env
+ExecStart=/usr/bin/curl -fsS --max-time 120 -X POST -H "Authorization: Bearer ${LISTEN_GEHEIMNIS}" http://127.0.0.1:3008/api/sheet-abgleich
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

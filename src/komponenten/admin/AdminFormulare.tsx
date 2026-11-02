@@ -2,33 +2,57 @@
 
 import { useRouter } from 'next/navigation'
 import { useActionState, useState, useTransition } from 'react'
-import { einstellungenSpeichern, listenAbgleichen, type Meldung } from '@/app/admin/aktionen'
+import { einstellungenSpeichern, freigabenUebernehmen, sheetNachtragen, type Meldung } from '@/app/admin/aktionen'
 import { SendenKnopf } from '../formular'
-import { Hinweis, kleinKnopfHaupt } from '../ui'
+import { Hinweis, kleinKnopf, kleinKnopfHaupt } from '../ui'
 
 const leer: Meldung = {}
 
-/** Knopf „Jetzt aus dem Google Sheet laden“ */
-export function ListenAbgleich() {
+/** Ein Knopf, der eine Admin-Aktion ausführt, das Ergebnis zeigt und die Seite neu lädt */
+function AktionsKnopf({ aktion, text, haupt = false }: { aktion: () => Promise<Meldung>; text: string; haupt?: boolean }) {
   const [meldung, setMeldung] = useState<Meldung>({})
   const [laeuft, starte] = useTransition()
   const router = useRouter()
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <button
         type="button"
-        className={kleinKnopfHaupt}
+        className={haupt ? kleinKnopfHaupt : kleinKnopf}
         disabled={laeuft}
         onClick={() =>
           starte(async () => {
-            setMeldung(await listenAbgleichen())
+            setMeldung(await aktion())
             router.refresh()
           })
         }
       >
-        {laeuft ? 'Lade …' : 'Jetzt aus dem Google Sheet laden'}
+        {laeuft ? 'Einen Moment …' : text}
       </button>
       <Hinweis ok={meldung.ok} fehler={meldung.fehler} />
+    </div>
+  )
+}
+
+export const FreigabenKnopf = () => <AktionsKnopf aktion={freigabenUebernehmen} text="Freigaben aus dem Google Sheet übernehmen" haupt />
+export const NachtragenKnopf = () => <AktionsKnopf aktion={sheetNachtragen} text="Verbindung prüfen und fehlende Einträge nachtragen" />
+
+/** Einladungstext zum Kopieren */
+export function EinladungKopieren({ betreff, text }: { betreff: string; text: string }) {
+  const [kopiert, setKopiert] = useState(false)
+  return (
+    <div className="flex flex-col gap-2">
+      <p><strong>Betreff:</strong> {betreff}</p>
+      <textarea readOnly value={text} rows={16} aria-label="Einladungstext" className="border-2 border-black p-3 text-sm" />
+      <button
+        type="button"
+        className={kleinKnopf}
+        onClick={async () => {
+          await navigator.clipboard.writeText(`${betreff}\n\n${text}`)
+          setKopiert(true)
+        }}
+      >
+        {kopiert ? 'Kopiert ✓' : 'Text kopieren'}
+      </button>
     </div>
   )
 }

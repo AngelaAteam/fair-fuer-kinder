@@ -2,25 +2,21 @@
 
 Stand Phase 4. Den vollständigen Check nach OWASP Top 10 gibt es in Phase 5 als eigene Datei.
 
-## Wer mitmachen darf (seit 02.11.2026: ohne Codes)
-- Mitmachen heißt: einen **Namen aus der Abgeordneten-Liste** wählen und eine **E-Mail-Adresse mit zugelassener Domain** (Google Sheet, zurzeit `@bundestag.de`) per Link bestätigen. Name und Partei kommen nur aus der Liste.
-- Die Domain wird exakt geprüft (`x@bundestag.de.evil.com`, `x@sub.bundestag.de` und `x@fake-bundestag.de` werden abgewiesen, dafür gibt es Tests).
-- **Restrisiko:** Jede Person mit einer @bundestag.de-Adresse (auch Mitarbeitende) kann jeden Namen wählen. Dagegen helfen:
-  - jeder Name nur einmal
-  - jeder Eintrag geht vor der Veröffentlichung durch die Moderation
-  - Adress-Ampel (passt / Büro / passt nicht)
-  - „Ablehnen“ gibt den Namen wieder frei
-  - Admin-Protokoll
+## Wer mitmachen darf (seit 02.11.2026: offen, Prüfung vor Veröffentlichung)
+- Der Link geht nur an Abgeordnete und ihre Büros. Eintragen kann sich jede Person mit dem Link: Name, Partei (Auswahl), E-Mail, Satz, Einwilligung. Erst der Klick auf den Link in der Mail (Double-Opt-in) zählt.
+- **Geprüft wird im Google Sheet, vor der Veröffentlichung:** Formeln zeigen „Domain offiziell?“ (Tab „Zugelassene Domains“) und „Name auf Liste?“ (Tab „Abgeordnete“). Veröffentlicht wird nur, was dort mit „Freigeben: ja“ übernommen wurde, und erst ab dem Ergebnis-Datum.
+- **Restrisiko:** Jemand trägt sich unter fremdem Namen ein. Dagegen helfen: Bestätigung per Mail, Domain-Prüfung, Prüfung jedes Eintrags vor der Veröffentlichung, Admin-Protokoll.
 - **Bremsen:**
-  - höchstens 10 abgewiesene Anmeldungen pro Besucher in 15 Minuten
-  - 3 Bestätigungsmails pro Adresse und 5 pro Name pro Stunde
   - Captcha (Cloudflare Turnstile)
-  - Alarm-Mail bei mehr als 30 abgewiesenen Anmeldungen in 10 Minuten
-- **Listen aus dem Google Sheet:**
-  - nur zwei Tabs sind als CSV veröffentlicht
-  - Abgleich alle 15 Minuten über einen geschützten Aufruf (Geheimnis, von außen per nginx gesperrt)
-  - leere oder stark geschrumpfte Listen werden nicht übernommen
-  - fällt Google aus, gilt der letzte Stand
+  - höchstens 30 Einträge pro Besucher in 15 Minuten (großzügig, weil sich Bundestagsbüros vermutlich eine Adresse teilen)
+  - höchstens 3 Bestätigungsmails pro Adresse und Stunde
+  - Alarm-Mail bei mehr als 60 Einträgen in 10 Minuten (Spam-Welle)
+- **Google Sheet:** Die Seite hat keinen Zugang zum Google-Konto. Sie kann über ein Apps Script („Briefkasten“, `betrieb/google-apps-script.js`) nur:
+  - Einträge einwerfen
+  - Rückzüge melden
+  - die Spalte „Freigeben“ abholen
+
+  Das geht nur mit einem 256-Bit-Geheimnis. Eingaben schreibt das Skript immer als Text, Formeln lassen sich nicht einschleusen. Was nicht ankommt, trägt ein Timer alle 15 Minuten nach (geschützter Aufruf, von außen per nginx gesperrt).
 
 ## Gegen eingeschleusten Code (XSS)
 - React gibt alles, was Menschen eingeben, nur als Text aus. Es gibt kein `dangerouslySetInnerHTML`. Getestet mit einem `<script>` im Satz.
@@ -52,9 +48,8 @@ Protokolliert wird nur, *was* passiert ist („Fehlversuch“, „25 Einladungen
 Ausnahme im Testbetrieb: Bei `@example.com`-Adressen steht der Link im Protokoll, damit man ohne echte Mail testen kann. Im Live-Betrieb (`APP_UMGEBUNG=live`) ist das abgeschaltet.
 
 ## Datensparsamkeit (DSGVO)
-- Nicht bestätigte Anmeldungen werden nach spätestens 3 Tagen gelöscht.
-- Zurückziehen löscht sofort Satz **und** E-Mail-Adresse.
-- Erledigte „Code verloren?“-Anfragen werden nach 30 Tagen gelöscht.
+- Nicht bestätigte Einträge (mit Satz und Adresse) werden nach spätestens 3 Tagen gelöscht.
+- Zurückziehen löscht sofort Name, Partei, Satz und E-Mail-Adresse, in der Datenbank und im Google Sheet.
 - Die Zähler gegen Missbrauch (nur Fingerabdrücke) werden nach 24 Stunden gelöscht.
 - Es gibt nur technisch notwendige Cookies, kein Tracking und keine Google Fonts.
 

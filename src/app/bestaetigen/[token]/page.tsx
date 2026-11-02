@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: 'Teilnahme bestätigen', referrer: 's
 export default function Bestaetigen({ params }: PageProps<'/bestaetigen/[token]'>) {
   return (
     <Seite>
-      <Titel>Fast geschafft</Titel>
-      <p className="text-lg">Bitte bestätigen Sie mit einem Klick, dass Sie mitmachen möchten. Danach schreiben Sie Ihren Satz.</p>
+      <Titel>Eintrag bestätigen</Titel>
+      <p className="text-lg">Bitte bestätigen Sie Ihren Eintrag mit einem Klick.</p>
       <Suspense>
         {params.then(({ token }) => (
           <BestaetigenFormular token={token} />

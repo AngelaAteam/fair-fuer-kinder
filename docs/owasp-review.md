@@ -46,15 +46,15 @@ Siehe README → „Vor dem echten Versand an die Abgeordneten“. Sicherheitsre
 - Backups (Supabase Pro)
 - Cloudflare-Wolke orange und SSL „Full (strict)“
 
-## Nachtrag 02.11.2026: Umbau ohne Codes
+## Nachtrag 02.11.2026: offene Teilnahme, Prüfung im Google Sheet
 
-Statt Einladungscodes gelten jetzt: Name aus der Abgeordneten-Liste plus bestätigte E-Mail-Adresse mit zugelassener Domain (siehe docs/sicherheit.md).
+Codes und Namensliste sind entfallen. Jede Person mit dem Link trägt sich ein und bestätigt per Mail. Geprüft und freigegeben wird im Google Sheet vor der Veröffentlichung (siehe docs/sicherheit.md).
 
 | # | Bewertung | Thema | Maßnahme |
 |---|---|---|---|
-| U1 | mittel, bewusst getragen | Jede @bundestag.de-Adresse kann jeden Namen wählen | Moderation vor Veröffentlichung, Adress-Ampel, ein Name nur einmal, Ablehnen gibt ihn frei, Protokoll |
-| U2 | niedrig | Domain-Prüfung umgehen | exakter Vergleich des Domain-Teils; Tests mit Trick-Adressen |
-| U3 | niedrig | Listen-Abgleich von außen anstoßen (Google fluten) | Geheimnis (konstante Zeit verglichen), nginx sperrt den Pfad von außen, Abruf nur durch Timer/Admin |
-| U4 | niedrig | Manipulierte oder versehentlich geleerte Liste | leere Domain-Liste und Halbierung der Abgeordneten werden abgelehnt, Ausgeblendete werden nie gelöscht |
-| U5 | niedrig | Postfach fluten / Anmeldung verdrängen | 3 Mails pro Adresse, 5 pro Name pro Stunde; Bestätigung nur per Klick |
-| U6 | entfällt | Code-Erraten, Code-Übernahme über „Code verloren?“ (F1, F6) | mit den Codes entfernt |
+| U1 | mittel, bewusst getragen | Eintrag unter fremdem Namen | Double-Opt-in, Domain- und Namensprüfung im Sheet, Freigabe jedes Eintrags, Veröffentlichung erst am Ende, Admin-Protokoll |
+| U2 | niedrig | Spam-Welle / Postfach fluten | Turnstile, 30 Einträge pro Besucher in 15 Min., 3 Mails pro Adresse pro Stunde, Alarm ab 60 Einträgen in 10 Min. |
+| U3 | niedrig | Zugriff aufs Google Sheet | kein Google-Zugang auf dem Server. Apps Script nimmt nur drei Aktionen an, nur mit 256-Bit-Geheimnis, schreibt Eingaben als Text (keine Formel-Injection) |
+| U4 | niedrig | Nachtrag-Endpunkt von außen anstoßen | Geheimnis (konstante Zeit verglichen), Pfad per nginx von außen gesperrt |
+| U5 | niedrig | Personenbezogene Daten im Sheet nach Rückzug | Rückzug löscht die Zeile im Sheet sofort, bei Ausfall per Timer nachgeholt |
+| U6 | entfällt | Code-Erraten, Code-Übernahme (F1, F6) | mit den Codes entfernt |

@@ -2,7 +2,7 @@
 
 # fair-fuer-kinder
 
-Kampagnenseite „Fair für Kinder“: Bundestagsabgeordnete (oder ihre Büros) wählen ihren Namen aus der Liste, bestätigen eine Adresse mit zugelassener Domain (Google Sheet) und veröffentlichen einen Satz. Seit 02.11.2026 ohne Codes.
+Kampagnenseite „Fair für Kinder“: Wer den Link hat (Abgeordnete/Büros), trägt Name, Partei, E-Mail und Satz ein und bestätigt per Mail. Jeder bestätigte Eintrag geht per Apps Script ins Google Sheet; dort wird vor der Veröffentlichung geprüft und freigegeben. Seit 02.11.2026 ohne Codes.
 
 - Angela ist nicht technisch: auf Deutsch erklären, mit Alltagsbildern, erst erklären, dann handeln.
 - Zugangsdaten nur in `.env.local`. Nie in Code, Repo oder Chat. Domain und Absender nur als Umgebungsvariable.
