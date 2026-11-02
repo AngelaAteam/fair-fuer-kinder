@@ -44,7 +44,7 @@ async function Inhalt() {
         ))}
       </ol>
       {z.nicht_im_sheet > 0 && (
-        <p className="border-2 border-black bg-gelb p-3">
+        <p className="border-2 border-black bg-white p-3">
           {z.nicht_im_sheet} Registrierungen, Zitate oder Löschungen sind noch nicht im Google Sheet angekommen. Die Seite versucht es alle 15 Minuten
           erneut; sofort geht es unter <Link href="/admin/eintraege" className="underline">Einträge & Freigaben</Link>.
         </p>

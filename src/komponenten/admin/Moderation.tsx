@@ -50,7 +50,7 @@ export function Moderation({ eintraege }: { eintraege: Eintrag[] }) {
             {e.email && (
               <p className="flex flex-wrap items-center gap-2 text-sm">
                 <span>{e.email}</span>
-                {!e.imSheet && <span className="border border-black bg-gelb px-2 py-0.5 font-semibold">noch nicht im Sheet</span>}
+                {!e.imSheet && <span className="border border-black bg-white px-2 py-0.5 font-semibold">noch nicht im Sheet</span>}
               </p>
             )}
             {bearbeite === e.id ? (

@@ -2,7 +2,7 @@
 
 ## 1. Wer ist verantwortlich?
 
-[Fair für Kinder e.V., Anschrift, E-Mail] (im Folgenden „wir“).
+FAIR FÜR KINDER e.V., Choriner Str. 57, 10435 Berlin, E-Mail: info@fairfuerkinder.de (im Folgenden „wir“).
 
 ## 2. Worum geht es auf dieser Seite?
 
@@ -36,6 +36,6 @@ Schriften liegen auf unserem eigenen Server; es werden keine Daten an Google Fon
 
 ## 7. Ihre Rechte
 
-Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Eine Einwilligung können Sie jederzeit für die Zukunft widerrufen, am einfachsten mit einer Antwort auf unsere Dankes-Mail oder per Mail an [Adresse]. Wir löschen Ihren Eintrag dann. Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, z. B. [Berliner Beauftragte für Datenschutz und Informationsfreiheit].
+Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Eine Einwilligung können Sie jederzeit für die Zukunft widerrufen, am einfachsten mit einer Antwort auf unsere Dankes-Mail oder per Mail an info@fairfuerkinder.de. Wir löschen Ihren Eintrag dann. Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, z. B. [Berliner Beauftragte für Datenschutz und Informationsfreiheit].
 
 Stand: [Datum]

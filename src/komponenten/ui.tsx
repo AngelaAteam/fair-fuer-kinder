@@ -48,7 +48,7 @@ export function Feld({
 
 // Hinweis nur für die Vorschau / den Testbetrieb
 export function RohbauHinweis({ children }: { children: ReactNode }) {
-  return <p className="border-2 border-dashed border-black bg-gelb p-3 text-sm">Vorschau: {children}</p>
+  return <p className="border-2 border-dashed border-black bg-white p-3 text-sm">Vorschau: {children}</p>
 }
 
 // Kleinere Knöpfe für den Admin-Bereich
@@ -61,7 +61,7 @@ export function Hinweis({ ok, fehler }: { ok?: string; fehler?: string }) {
   return (
     <div role="status" aria-live="polite">
       {ok && <p className="border-2 border-black bg-gruen p-3 font-semibold">{ok}</p>}
-      {fehler && <p className="border-2 border-black bg-gelb p-3 font-semibold">{fehler}</p>}
+      {fehler && <p className="border-2 border-black bg-white p-3 font-semibold">{fehler}</p>}
     </div>
   )
 }

@@ -12,7 +12,7 @@ export default async function Danke() {
   const { ergebnisDatum } = await ladeEinstellungen()
   const einladung = einladungsText(appUrl('/mitmachen'))
   return (
-    <Seite farbe="gruen">
+    <Seite>
       <Titel>Danke, das ist stark.</Titel>
       {ergebnisDatum && <p className="text-xl">Alle Unterstützerinnen und Unterstützer werden am {datumLang(ergebnisDatum)} veröffentlicht.</p>}
       <section className="flex flex-col gap-3 border-t-2 border-black pt-6">

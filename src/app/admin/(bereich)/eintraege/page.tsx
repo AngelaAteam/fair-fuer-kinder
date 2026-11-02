@@ -49,7 +49,7 @@ async function Inhalt() {
             <NachtragenKnopf />
           </>
         ) : (
-          <p className="border-2 border-black bg-gelb p-3 text-sm">Das Google Sheet ist noch nicht verbunden (siehe README, „Google Sheet verbinden“).</p>
+          <p className="border-2 border-black bg-white p-3 text-sm">Das Google Sheet ist noch nicht verbunden (siehe README, „Google Sheet verbinden“).</p>
         )}
       </section>
       <section className="flex flex-col gap-3">

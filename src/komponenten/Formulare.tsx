@@ -42,7 +42,7 @@ function ZitatDialog({ name }: { name: string }) {
         <p className="text-lg">Ihre Registrierung ist gespeichert. Möchten Sie zusätzlich ein Zitat teilen? Das ist freiwillig.</p>
         <Fehler text={zustand.fehler} />
         <label htmlFor="satz" className="font-titel text-2xl uppercase leading-tight">
-          Ich, <span className="bg-gelb px-1">{name}</span>, bin für finanzielle Gerechtigkeit, weil …
+          Ich, <span className="bg-white px-1">{name}</span>, bin für finanzielle Gerechtigkeit, weil …
         </label>
         <textarea
           id="satz"

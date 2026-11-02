@@ -110,7 +110,7 @@ export function ZweiFaktorEinrichten() {
       </ol>
       <Image src={daten.qr!} alt="QR-Code für die Authenticator-App" width={200} height={200} unoptimized className="border-2 border-black bg-white p-2" />
       <p className="text-sm">
-        Scannen klappt nicht? Gib diesen Schlüssel von Hand ein: <code className="break-all bg-gelb px-1">{daten.schluessel}</code>
+        Scannen klappt nicht? Gib diesen Schlüssel von Hand ein: <code className="break-all bg-white px-1">{daten.schluessel}</code>
       </p>
       <Fehler text={z.fehler} />
       <input type="hidden" name="factorId" value={daten.factorId} />

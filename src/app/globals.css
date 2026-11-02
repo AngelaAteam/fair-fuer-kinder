@@ -14,8 +14,9 @@
   --font-text: var(--font-sofia), Arial, sans-serif;
 }
 
+/* Hintergrund gelb, Knöpfe pink (Farben der Initiative); weiße Kästen heben Formulare und Hinweise ab */
 body {
-  background: #fff;
+  background: var(--color-gelb);
   color: #000;
   font-family: var(--font-text);
 }

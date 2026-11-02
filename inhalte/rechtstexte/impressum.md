@@ -1,21 +1,21 @@
-> **Platzhalter — muss vor dem Start ausgefüllt werden.** Alles in [eckigen Klammern] ersetzen.
-
 ## Angaben gemäß § 5 DDG
 
-[Fair für Kinder e.V.]
-[Straße Hausnummer]
-[PLZ Ort]
+FAIR FÜR KINDER e.V.
+Choriner Str. 57
+10435 Berlin
 
-Vertreten durch: [Vorstand, Namen]
+Registergericht: Amtsgericht Charlottenburg, Berlin
+Vereinsregister: VR 36517 B
 
-Registergericht: [Amtsgericht …]
-Registernummer: [VR …]
+Der Verein ist als gemeinnützig anerkannt.
 
 ## Kontakt
 
-E-Mail: [kontakt@…]
+E-Mail: info@fairfuerkinder.de
 
 ## Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
 
-[Name]
-[Anschrift]
+Delia Keller
+Choriner Str. 57
+10435 Berlin
+E-Mail: delia.keller@fairfuerkinder.de

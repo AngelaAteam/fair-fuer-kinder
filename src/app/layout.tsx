@@ -19,13 +19,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }, // bis zum Start
 }
 
-export const viewport: Viewport = { themeColor: '#00ffa1' }
+export const viewport: Viewport = { themeColor: '#ffff01' }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="de" className={`${sofia.variable} ${sofiaTitel.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <a href="#inhalt" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-gelb focus:px-3 focus:py-2">
+        <a href="#inhalt" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-white focus:px-3 focus:py-2">
           Zum Inhalt
         </a>
         <header className="px-4 pt-4">
