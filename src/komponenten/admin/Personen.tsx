@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, useTransition } from 'react'
-import { briefExport, codeNeuSenden, codeSperren, einladungenSenden, erinnerungenSenden, unzustellbarSetzen, type Meldung } from '@/app/admin/aktionen'
-import type { Person } from '@/lib/admin/typen'
+import { einladungenSenden, einladungErneutSenden, erinnerungenSenden, unzustellbarSetzen, type Meldung } from '@/app/admin/aktionen'
+import { hatTeilgenommen, type Person } from '@/lib/admin/typen'
 import { Hinweis, kleinKnopf, kleinKnopfHaupt } from '../ui'
 
 const datum = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '—')
@@ -11,14 +11,13 @@ const datum = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('d
 function stand(p: Person): string {
   if (p.teilnahme_status === 'freigegeben') return 'Öffentlich'
   if (p.teilnahme_status === 'eingereicht') return 'Satz wartet auf Prüfung'
-  if (p.teilnahme_status === 'bestaetigt') return 'Eingelöst, schreibt gerade'
+  if (p.teilnahme_status === 'bestaetigt') return 'Bestätigt, schreibt gerade'
+  if (p.teilnahme_status === 'unbestaetigt') return 'Angemeldet, Mail-Link noch nicht bestätigt'
   if (p.teilnahme_status === 'abgelehnt') return 'Abgelehnt'
   if (p.teilnahme_status === 'zurueckgezogen') return 'Zurückgezogen'
-  if (p.brief_versendet_am && p.code_status === 'aktiv') return 'Brief-Code erzeugt, noch nicht eingelöst'
-  if (p.unzustellbar) return 'Mail unzustellbar'
-  if (p.code_status === 'aktiv' && p.einladung_versendet_am) return 'Eingeladen, noch nicht eingelöst'
-  if (p.code_status === 'widerrufen') return 'Code gesperrt'
-  return 'Noch nicht eingeladen'
+  if (p.unzustellbar) return 'Einladung unzustellbar'
+  if (p.einladung_versendet_am) return 'Eingeladen, noch nicht mitgemacht'
+  return p.email ? 'Noch nicht eingeladen' : 'Ohne E-Mail-Adresse'
 }
 
 /** Ein Knopf, der eine Server-Aktion ausführt und die Seite danach neu lädt */
@@ -35,34 +34,22 @@ function useAktion() {
   return { meldung, laeuft, ausfuehren }
 }
 
-export function Versand({ offen, brief }: { offen: number; brief: number }) {
+export function Versand({ offen, ohneMail }: { offen: number; ohneMail: number }) {
   const { meldung, laeuft, ausfuehren } = useAktion()
   const [anzahl, setAnzahl] = useState(25)
   const [tage, setTage] = useState(7)
-  const [exportLaeuft, starteExport] = useTransition()
-  const [exportMeldung, setExportMeldung] = useState<Meldung>({})
-
-  function herunterladen() {
-    if (!confirm(`Für ${brief} Personen werden neue Codes erzeugt (ihre bisherigen Codes werden gesperrt). Die Datei enthält die Codes im Klartext — bitte nach dem Druck löschen. Fortfahren?`)) return
-    starteExport(async () => {
-      const r = await briefExport()
-      if (!r.csv) return setExportMeldung({ fehler: r.fehler })
-      const url = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv;charset=utf-8' }))
-      const a = Object.assign(document.createElement('a'), { href: url, download: `briefe-${new Date().toISOString().slice(0, 10)}.csv` })
-      a.click()
-      URL.revokeObjectURL(url)
-      setExportMeldung({ ok: `${r.anzahl} Codes für Briefe erzeugt und heruntergeladen.` })
-    })
-  }
 
   return (
-    <section className="grid gap-4 md:grid-cols-3">
+    <section className="grid gap-4 md:grid-cols-2">
       <div className="flex flex-col gap-3 border-2 border-black p-4">
         <h2 className="font-titel text-2xl uppercase">1. Einladungen</h2>
-        <p className="text-sm"><strong>{offen}</strong> Personen mit E-Mail sind noch nicht eingeladen. Versand in Etappen, mit Pause zwischen den Mails.</p>
+        <p className="text-sm">
+          <strong>{offen}</strong> Abgeordnete mit E-Mail-Adresse sind noch nicht eingeladen. Versand in Etappen, mit Pause zwischen den
+          Mails.{ohneMail > 0 && ` ${ohneMail} haben keine Adresse in der Liste (Spalte „E-Mail“ im Google Sheet).`}
+        </p>
         <label className="flex items-center gap-2 text-sm">
           Nächste
-          <input type="number" min={1} max={100} value={anzahl} onChange={(e) => setAnzahl(Number(e.target.value))} className="w-20 border-2 border-black px-2 py-1" />
+          <input type="number" min={1} max={50} value={anzahl} onChange={(e) => setAnzahl(Number(e.target.value))} className="w-20 border-2 border-black px-2 py-1" />
           senden
         </label>
         <button className={kleinKnopfHaupt} disabled={laeuft || offen === 0} onClick={() => ausfuehren(() => einladungenSenden(anzahl))}>
@@ -71,7 +58,7 @@ export function Versand({ offen, brief }: { offen: number; brief: number }) {
       </div>
       <div className="flex flex-col gap-3 border-2 border-black p-4">
         <h2 className="font-titel text-2xl uppercase">2. Erinnerung</h2>
-        <p className="text-sm">An alle, die vor mehr als X Tagen eingeladen wurden und noch nicht eingelöst haben. Jede Person wird höchstens einmal erinnert und bekommt einen neuen Code.</p>
+        <p className="text-sm">An alle, die vor mehr als X Tagen eingeladen wurden und noch nicht mitgemacht haben. Jede Person wird höchstens einmal erinnert.</p>
         <label className="flex items-center gap-2 text-sm">
           Eingeladen vor mehr als
           <input type="number" min={1} max={60} value={tage} onChange={(e) => setTage(Number(e.target.value))} className="w-16 border-2 border-black px-2 py-1" />
@@ -81,15 +68,7 @@ export function Versand({ offen, brief }: { offen: number; brief: number }) {
           Bis zu {anzahl} Erinnerungen senden
         </button>
       </div>
-      <div className="flex flex-col gap-3 border-2 border-black p-4">
-        <h2 className="font-titel text-2xl uppercase">3. Briefe</h2>
-        <p className="text-sm"><strong>{brief}</strong> Personen ohne E-Mail oder mit unzustellbarer Mail, die noch keinen Brief-Code haben. Erzeugt eine Tabelle für einen Serienbrief (Word „Seriendruck“). Wer schon einen Brief-Code hat, kommt nicht noch einmal rein.</p>
-        <button className={kleinKnopf} disabled={exportLaeuft || brief === 0} onClick={herunterladen}>
-          {exportLaeuft ? 'Erzeuge …' : 'Brief-Tabelle herunterladen'}
-        </button>
-        <Hinweis ok={exportMeldung.ok} fehler={exportMeldung.fehler} />
-      </div>
-      <div className="md:col-span-3">
+      <div className="md:col-span-2">
         <Hinweis ok={meldung.ok} fehler={meldung.fehler} />
       </div>
     </section>
@@ -127,43 +106,29 @@ export function PersonenListe({ personen }: { personen: Person[] }) {
         </label>
       </div>
       <Hinweis ok={meldung.ok} fehler={meldung.fehler} />
-      {personen.length === 0 && <p>Noch niemand in der Liste. Starte mit „Liste importieren“.</p>}
+      {personen.length === 0 && <p>Noch keine Abgeordneten. Verbinde die Liste unter „Texte, Datum & Listen“.</p>}
       <ul className="flex flex-col divide-y-2 divide-black border-2 border-black">
-        {sichtbar.map((p) => {
-          const teilgenommen = ['bestaetigt', 'eingereicht', 'freigegeben'].includes(p.teilnahme_status ?? '')
-          return (
-            <li key={p.id} className="flex flex-col gap-2 p-3 md:flex-row md:items-center md:justify-between">
-              <div>
-                <p className="font-semibold">{p.name} <span className="font-normal">· {p.partei}</span></p>
-                <p className="text-sm">{p.email ?? <em>keine E-Mail</em>}</p>
-                <p className="text-sm">
-                  <strong>{stand(p)}</strong>
-                  {p.code_hinweis && p.code_status !== 'widerrufen' && <> · Code beginnt mit <code className="bg-gelb px-1">{p.code_hinweis}</code></>}
-                  {' '}· eingeladen {datum(p.einladung_versendet_am)} · erinnert {datum(p.erinnerung_versendet_am)}
-                </p>
+        {sichtbar.map((p) => (
+          <li key={p.id} className="flex flex-col gap-2 p-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="font-semibold">{p.name} <span className="font-normal">· {p.partei}</span></p>
+              <p className="text-sm">{p.email ?? <em>keine E-Mail in der Liste</em>}</p>
+              <p className="text-sm">
+                <strong>{stand(p)}</strong> · eingeladen {datum(p.einladung_versendet_am)} · erinnert {datum(p.erinnerung_versendet_am)}
+              </p>
+            </div>
+            {!hatTeilgenommen(p) && p.email && (
+              <div className="flex flex-wrap gap-2">
+                <button className={kleinKnopf} disabled={laeuft} onClick={() => ausfuehren(() => einladungErneutSenden(p.id))}>
+                  {p.einladung_versendet_am ? 'Einladung erneut senden' : 'Einladung senden'}
+                </button>
+                <button className={kleinKnopf} disabled={laeuft} onClick={() => ausfuehren(() => unzustellbarSetzen(p.id, !p.unzustellbar))}>
+                  {p.unzustellbar ? 'Mail doch zustellbar' : 'Mail kam zurück'}
+                </button>
               </div>
-              {!teilgenommen && (
-                <div className="flex flex-wrap gap-2">
-                  {p.email && (
-                    <button className={kleinKnopf} disabled={laeuft} onClick={() => ausfuehren(() => codeNeuSenden(p.id))}>
-                      {p.code_status ? 'Neuen Code senden' : 'Einladung senden'}
-                    </button>
-                  )}
-                  {p.code_status === 'aktiv' && (
-                    <button className={kleinKnopf} disabled={laeuft} onClick={() => confirm(`Code von ${p.name} sperren?`) && ausfuehren(() => codeSperren(p.id))}>
-                      Code sperren
-                    </button>
-                  )}
-                  {p.email && (
-                    <button className={kleinKnopf} disabled={laeuft} onClick={() => ausfuehren(() => unzustellbarSetzen(p.id, !p.unzustellbar))}>
-                      {p.unzustellbar ? 'Mail doch zustellbar' : 'Mail kam zurück'}
-                    </button>
-                  )}
-                </div>
-              )}
-            </li>
-          )
-        })}
+            )}
+          </li>
+        ))}
       </ul>
     </section>
   )

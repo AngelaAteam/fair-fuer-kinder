@@ -45,3 +45,16 @@ Siehe README → „Vor dem echten Versand an die Abgeordneten“. Sicherheitsre
 - Supabase-Zugangsschlüssel mit Vollzugriff löschen
 - Backups (Supabase Pro)
 - Cloudflare-Wolke orange und SSL „Full (strict)“
+
+## Nachtrag 02.11.2026: Umbau ohne Codes
+
+Statt Einladungscodes gelten jetzt: Name aus der Abgeordneten-Liste plus bestätigte E-Mail-Adresse mit zugelassener Domain (siehe docs/sicherheit.md).
+
+| # | Bewertung | Thema | Maßnahme |
+|---|---|---|---|
+| U1 | mittel, bewusst getragen | Jede @bundestag.de-Adresse kann jeden Namen wählen | Moderation vor Veröffentlichung, Adress-Ampel, ein Name nur einmal, Ablehnen gibt ihn frei, Protokoll |
+| U2 | niedrig | Domain-Prüfung umgehen | exakter Vergleich des Domain-Teils; Tests mit Trick-Adressen |
+| U3 | niedrig | Listen-Abgleich von außen anstoßen (Google fluten) | Geheimnis (konstante Zeit verglichen), nginx sperrt den Pfad von außen, Abruf nur durch Timer/Admin |
+| U4 | niedrig | Manipulierte oder versehentlich geleerte Liste | leere Domain-Liste und Halbierung der Abgeordneten werden abgelehnt, Ausgeblendete werden nie gelöscht |
+| U5 | niedrig | Postfach fluten / Anmeldung verdrängen | 3 Mails pro Adresse, 5 pro Name pro Stunde; Bestätigung nur per Klick |
+| U6 | entfällt | Code-Erraten, Code-Übernahme über „Code verloren?“ (F1, F6) | mit den Codes entfernt |

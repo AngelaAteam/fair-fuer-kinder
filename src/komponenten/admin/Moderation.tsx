@@ -5,7 +5,16 @@ import { useState, useTransition } from 'react'
 import { eintragBearbeiten, eintragEntscheiden, type Meldung } from '@/app/admin/aktionen'
 import { Hinweis, kleinKnopf, kleinKnopfHaupt } from '../ui'
 
-export type Eintrag = { id: string; status: string; satz: string | null; eingereicht_am: string | null; name: string; partei: string }
+export type Eintrag = {
+  id: string; status: string; satz: string | null; eingereicht_am: string | null; name: string; partei: string
+  email: string | null; adresscheck: 'passt' | 'buero' | 'anders' | null
+}
+
+const AMPEL = {
+  passt: { text: 'Adresse passt zum Namen', farbe: 'bg-gruen' },
+  buero: { text: 'Büro-Adresse (Mitarbeitende) — kurz prüfen', farbe: 'bg-gelb' },
+  anders: { text: 'Adresse passt NICHT zum Namen — bitte im Büro nachfragen', farbe: 'bg-magenta' },
+} as const
 
 const REITER = [
   ['eingereicht', 'Wartet'],
@@ -45,6 +54,12 @@ export function Moderation({ eintraege }: { eintraege: Eintrag[] }) {
         {liste.map((e) => (
           <li key={e.id} className="flex flex-col gap-3 border-2 border-black p-4">
             <p className="font-semibold">{e.name} · {e.partei}</p>
+            {e.email && (
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                <span>{e.email}</span>
+                {e.adresscheck && <span className={`border border-black px-2 py-0.5 font-semibold ${AMPEL[e.adresscheck].farbe}`}>{AMPEL[e.adresscheck].text}</span>}
+              </p>
+            )}
             {bearbeite === e.id ? (
               <>
                 <label htmlFor={`satz-${e.id}`} className="text-sm">„Ich bin für finanzielle Gerechtigkeit, weil …“</label>

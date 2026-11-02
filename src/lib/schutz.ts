@@ -10,18 +10,22 @@ import { schicke } from './mail'
  * nur ihr Fingerabdruck mit einem Geheimnis vom Server.
  */
 export const GRENZEN = {
-  // code, bestaetigen, zurueckziehen, anmelden: zählen nur Fehlversuche (siehe fehlversuch)
-  code: { max: 10, sekunden: 15 * 60 },
+  // mitmachen, bestaetigen, zurueckziehen, satz, anmelden, zweiFaktor: zählen nur Fehlversuche (siehe fehlversuch)
+  mitmachen: { max: 10, sekunden: 15 * 60 },
   bestaetigen: { max: 10, sekunden: 15 * 60 },
   satz: { max: 10, sekunden: 15 * 60 }, // zählt nur Fehlversuche (ungültige Sitzung)
   zurueckziehen: { max: 10, sekunden: 15 * 60 },
-  codeVerloren: { max: 20, sekunden: 60 * 60 }, // großzügig: Bundestagsbüros teilen sich vermutlich eine Adresse
   anmelden: { max: 5, sekunden: 15 * 60 },
   zweiFaktor: { max: 5, sekunden: 15 * 60 },
   zugangAnfordern: { max: 3, sekunden: 60 * 60 },
 } as const
 
 export type Aktion = keyof typeof GRENZEN
+
+/** Nicht umkehrbarer Fingerabdruck (z. B. einer E-Mail-Adresse) für Zähler — nie der Klartext */
+export function fingerabdruck(wert: string): string {
+  return createHmac('sha256', process.env.IP_GEHEIMNIS ?? '').update(wert).digest('hex').slice(0, 32)
+}
 
 async function besucher(): Promise<string> {
   const kopf = await headers()
@@ -48,7 +52,7 @@ export async function gesperrt(aktion: Aktion): Promise<boolean> {
  * z. B. ein Angriff von vielen Adressen gleichzeitig. Höchstens eine Mail pro Stunde und Art.
  */
 const ALARM: Partial<Record<Aktion, { max: number; sekunden: number; text: string }>> = {
-  code: { max: 30, sekunden: 10 * 60, text: 'falsche Einladungscodes' },
+  mitmachen: { max: 30, sekunden: 10 * 60, text: 'abgewiesene Anmeldungen (nicht zugelassene Adressen)' },
   bestaetigen: { max: 30, sekunden: 10 * 60, text: 'ungültige Bestätigungslinks' },
   anmelden: { max: 10, sekunden: 10 * 60, text: 'fehlgeschlagene Admin-Anmeldungen' },
   zweiFaktor: { max: 10, sekunden: 10 * 60, text: 'falsche 2FA-Codes im Admin' },

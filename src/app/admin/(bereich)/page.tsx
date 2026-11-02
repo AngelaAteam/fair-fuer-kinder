@@ -1,13 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { CodeNachschlagen } from '@/komponenten/admin/AdminFormulare'
 import { verlangeAdmin } from '@/lib/admin/zugang'
 import { db, rpc } from '@/lib/db'
 
 export const metadata: Metadata = { title: 'Admin' }
 
-type Zahlen = Record<'eingeladen' | 'versendet' | 'unzustellbar' | 'eingeloest' | 'wartet' | 'freigegeben' | 'abgelehnt' | 'zurueckgezogen' | 'offene_anfragen', number>
+type Zahlen = Record<'liste' | 'versendet' | 'unzustellbar' | 'bestaetigt' | 'wartet' | 'freigegeben' | 'abgelehnt' | 'zurueckgezogen', number>
 
 export default function Uebersicht() {
   return (
@@ -24,9 +23,9 @@ async function Inhalt() {
     db().from('admin_protokoll').select('id, zeit, admin, aktion').order('zeit', { ascending: false }).limit(15),
   ])
   const kacheln: [string, number, string][] = [
-    ['Eingeladen', z.eingeladen, 'Personen in der Liste'],
-    ['Versendet', z.versendet, 'Einladung per Mail oder Brief raus'],
-    ['Eingelöst', z.eingeloest, 'Code eingegeben und Mail-Link bestätigt'],
+    ['Abgeordnete', z.liste, 'in der Liste aus dem Google Sheet'],
+    ['Eingeladen', z.versendet, 'Einladungs-Mail verschickt'],
+    ['Bestätigt', z.bestaetigt, 'Mail-Link angeklickt (Name belegt)'],
     ['Wartet auf Prüfung', z.wartet, 'Satz geschrieben, noch nicht freigegeben'],
     ['Freigegeben', z.freigegeben, 'öffentlich sichtbar (ab Ergebnis-Datum)'],
   ]
@@ -44,8 +43,7 @@ async function Inhalt() {
       </ol>
       <ul className="flex flex-col gap-1">
         {z.wartet > 0 && <li><Link href="/admin/eintraege" className="underline">{z.wartet} Einträge warten auf deine Prüfung →</Link></li>}
-        {z.offene_anfragen > 0 && <li><Link href="/admin/anfragen" className="underline">{z.offene_anfragen} offene „Code verloren?“-Anfragen →</Link></li>}
-        {z.unzustellbar > 0 && <li><Link href="/admin/personen" className="underline">{z.unzustellbar} Mails unzustellbar → Brief-Export</Link></li>}
+        {z.unzustellbar > 0 && <li><Link href="/admin/personen" className="underline">{z.unzustellbar} Einladungen kamen als unzustellbar zurück →</Link></li>}
         <li className="text-sm">Abgelehnt: {z.abgelehnt} · Zurückgezogen: {z.zurueckgezogen}</li>
       </ul>
       <section className="flex flex-col gap-3 border-t-2 border-black pt-6">
@@ -62,11 +60,6 @@ async function Inhalt() {
             ))}
           </ul>
         )}
-      </section>
-      <section className="flex flex-col gap-3 border-t-2 border-black pt-6">
-        <h2 className="font-titel text-3xl uppercase">Wem gehört dieser Code?</h2>
-        <p className="text-sm">Jemand liest dir am Telefon einen Code vor? Gib ihn hier ein.</p>
-        <CodeNachschlagen />
       </section>
     </div>
   )

@@ -1,22 +1,23 @@
 /**
- * Liest die Abgeordneten-Liste. Versteht Excel-Export (Semikolon), Komma und Tab,
- * Anführungszeichen, Umlaute und die unsichtbare BOM am Dateianfang.
+ * Liest die Listen aus dem Google Sheet (als CSV veröffentlicht). Versteht Komma, Semikolon
+ * und Tab, Anführungszeichen, Umlaute und die unsichtbare BOM am Dateianfang.
  * Spalten werden am Namen erkannt, die Reihenfolge ist egal.
  */
+import { domainNormalisieren } from './adresse.ts'
 import { email as emailPruefen, text } from './eingaben.ts'
 
-export type Zeile = { name: string; partei: string; email: string | null; wahlkreis: string | null }
-export type Ergebnis = { zeilen: Zeile[]; fehler: { zeile: number; grund: string }[] }
-
-function zerlegen(inhalt: string, trenner: string): string[][] {
+export function zerlegen(inhalt: string): string[][] {
+  const ohneBom = inhalt.replace(/^\uFEFF/, '')
+  const kopf = ohneBom.split(/\r?\n/, 1)[0] ?? ''
+  const trenner = [',', ';', '\t'].sort((a, b) => kopf.split(b).length - kopf.split(a).length)[0]
   const zeilen: string[][] = []
   let zeile: string[] = []
   let feld = ''
   let inZitat = false
-  for (let i = 0; i < inhalt.length; i++) {
-    const z = inhalt[i]
+  for (let i = 0; i < ohneBom.length; i++) {
+    const z = ohneBom[i]
     if (inZitat) {
-      if (z === '"' && inhalt[i + 1] === '"') {
+      if (z === '"' && ohneBom[i + 1] === '"') {
         feld += '"'
         i++
       } else if (z === '"') inZitat = false
@@ -26,7 +27,7 @@ function zerlegen(inhalt: string, trenner: string): string[][] {
       zeile.push(feld)
       feld = ''
     } else if (z === '\n' || z === '\r') {
-      if (z === '\r' && inhalt[i + 1] === '\n') i++
+      if (z === '\r' && ohneBom[i + 1] === '\n') i++
       zeile.push(feld)
       zeilen.push(zeile)
       zeile = []
@@ -40,50 +41,49 @@ function zerlegen(inhalt: string, trenner: string): string[][] {
   return zeilen.filter((z) => z.some((f) => f.trim()))
 }
 
-const SPALTEN: Record<keyof Zeile, RegExp> = {
-  name: /^(name|vor-?\s*und\s*nachname|abgeordnete?r?)$/i,
-  partei: /^(partei|fraktion|partei\s*\/\s*fraktion)$/i,
-  email: /^(e-?mail|mail|e-?mail-?adresse)$/i,
-  wahlkreis: /^(wahlkreis|wk)$/i,
+/** Tab „Zugelassene Domains“: alle gültigen Domains aus der ersten Spalte (Kopfzeile wird ignoriert) */
+export function domainsAusCsv(inhalt: string): string[] {
+  const domains = zerlegen(inhalt)
+    .map((z) => domainNormalisieren(z[0] ?? ''))
+    .filter((d): d is string => d !== null)
+  return [...new Set(domains)]
 }
 
-export function csvLesen(inhalt: string): Ergebnis {
-  const ohneBom = inhalt.replace(/^﻿/, '')
-  const kopf = ohneBom.split(/\r?\n/, 1)[0] ?? ''
-  const trenner = [';', '\t', ','].sort((a, b) => kopf.split(b).length - kopf.split(a).length)[0]
-  const [kopfzeile, ...daten] = zerlegen(ohneBom, trenner)
-  const fehler: Ergebnis['fehler'] = []
-  if (!kopfzeile) return { zeilen: [], fehler: [{ zeile: 1, grund: 'Die Datei ist leer.' }] }
+export type Abgeordnete = { vorname: string; nachname: string; partei: string; fraktion: string; titel: string; email: string }
+export type ListenErgebnis = { zeilen: Abgeordnete[]; fehler: { zeile: number; grund: string }[] }
 
+const SPALTEN: Record<keyof Abgeordnete, RegExp> = {
+  vorname: /^vorname$/i,
+  nachname: /^nachname$/i,
+  partei: /^partei$/i,
+  fraktion: /^fraktion$/i,
+  titel: /^(titel|akad(emischer)?\.?\s*titel)$/i,
+  email: /^(e-?mail|mail|e-?mail-?adresse)$/i,
+}
+
+/** Tab „Abgeordnete“: Vorname, Nachname, Partei (Pflicht), Fraktion, Titel, E-Mail (optional) */
+export function abgeordneteAusCsv(inhalt: string): ListenErgebnis {
+  const [kopf, ...daten] = zerlegen(inhalt)
+  if (!kopf) return { zeilen: [], fehler: [{ zeile: 1, grund: 'Die Liste ist leer.' }] }
   const index = Object.fromEntries(
-    (Object.keys(SPALTEN) as (keyof Zeile)[]).map((s) => [s, kopfzeile.findIndex((k) => SPALTEN[s].test(k.trim()))]),
-  ) as Record<keyof Zeile, number>
-  if (index.name < 0 || index.partei < 0) {
-    return { zeilen: [], fehler: [{ zeile: 1, grund: 'Die erste Zeile braucht mindestens die Spalten „Name“ und „Partei“.' }] }
+    (Object.keys(SPALTEN) as (keyof Abgeordnete)[]).map((s) => [s, kopf.findIndex((k) => SPALTEN[s].test(k.trim()))]),
+  ) as Record<keyof Abgeordnete, number>
+  if (index.vorname < 0 || index.nachname < 0 || index.partei < 0) {
+    return { zeilen: [], fehler: [{ zeile: 1, grund: 'Die erste Zeile braucht die Spalten „Vorname“, „Nachname“ und „Partei“.' }] }
   }
-
-  const zeilen: Zeile[] = []
-  const gesehen = new Set<string>()
-  daten.forEach((felder, i) => {
+  const fehler: ListenErgebnis['fehler'] = []
+  const zeilen: Abgeordnete[] = []
+  const feld = (f: string[], i: number, max: number) => (i >= 0 ? text(f[i], max) ?? '' : '')
+  daten.forEach((f, i) => {
     const nr = i + 2
-    const name = text(felder[index.name], 200)
-    const partei = text(felder[index.partei], 100)
-    const rohEmail = index.email >= 0 ? (felder[index.email] ?? '').trim() : ''
+    const vorname = feld(f, index.vorname, 100)
+    const nachname = feld(f, index.nachname, 100)
+    const partei = feld(f, index.partei, 100)
+    if (!vorname || !nachname || !partei) return fehler.push({ zeile: nr, grund: 'Vorname, Nachname oder Partei fehlt' })
+    const rohEmail = index.email >= 0 ? (f[index.email] ?? '').trim() : ''
     const email = rohEmail ? emailPruefen(rohEmail) : null
-    const wahlkreis = index.wahlkreis >= 0 ? text(felder[index.wahlkreis], 200) : null
-    if (!name) return fehler.push({ zeile: nr, grund: 'Name fehlt' })
-    if (!partei) return fehler.push({ zeile: nr, grund: `Partei fehlt bei ${name}` })
-    if (rohEmail && !email) return fehler.push({ zeile: nr, grund: `E-Mail-Adresse ungültig bei ${name}` })
-    if (email && gesehen.has(email)) return fehler.push({ zeile: nr, grund: `E-Mail-Adresse doppelt (${email})` })
-    if (email) gesehen.add(email)
-    zeilen.push({ name, partei, email, wahlkreis })
+    if (rohEmail && !email) fehler.push({ zeile: nr, grund: `E-Mail-Adresse ungültig bei ${vorname} ${nachname} (ohne Adresse übernommen)` })
+    zeilen.push({ vorname, nachname, partei, fraktion: feld(f, index.fraktion, 100), titel: feld(f, index.titel, 50), email: email ?? '' })
   })
   return { zeilen, fehler }
-}
-
-/** Für den Brief-Export: Felder sicher in Anführungszeichen, Semikolon für deutsches Excel */
-export function csvSchreiben(kopf: string[], zeilen: string[][]): string {
-  // Ein führendes = + - @ würde Excel als Formel ausführen (CSV-Injection) — mit ' entschärfen
-  const feld = (f: string) => `"${(/^[=+\-@\t\r]/.test(f) ? `'${f}` : f).replace(/"/g, '""')}"`
-  return '﻿' + [kopf, ...zeilen].map((z) => z.map(feld).join(';')).join('\r\n') + '\r\n'
 }

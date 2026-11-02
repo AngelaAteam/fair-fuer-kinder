@@ -3,13 +3,15 @@
 import { updateTag } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { codeHash, codeNormalisieren, istToken, neuesToken, tokenHash } from '@/lib/codes'
-import { db, rpc } from '@/lib/db'
+import { domainZugelassen } from '@/lib/adresse'
+import { rpc } from '@/lib/db'
 import * as eingabe from '@/lib/eingaben'
 import { appUrl, schicke } from '@/lib/mail'
 import { bestaetigungsMail, eingangsMail } from '@/lib/mailtexte'
-import { erlaubt, fehlversuch, gesperrt, schluesselGesperrt, schluesselZaehlen } from '@/lib/schutz'
+import { zugelasseneDomains } from '@/lib/liste'
+import { fehlversuch, fingerabdruck, gesperrt, schluesselGesperrt, schluesselZaehlen } from '@/lib/schutz'
 import { SITZUNG } from '@/lib/sitzung'
+import { istToken, neuesToken, tokenHash } from '@/lib/tokens'
 import { menschGeprueft } from '@/lib/turnstile'
 
 /**
@@ -22,43 +24,64 @@ export type Zustand = { fehler?: string; werte?: Record<string, string> }
 const KEIN_MENSCH = 'Die Sicherheitsprüfung hat nicht geklappt. Bitte warten Sie einen Moment und senden Sie das Formular noch einmal ab.'
 const ZU_VIELE = 'Zu viele Versuche. Bitte warten Sie eine Viertelstunde und versuchen Sie es dann noch einmal.'
 
-export async function codeEinreichen(_: Zustand, form: FormData): Promise<Zustand> {
-  const werte = { code: String(form.get('code') ?? '').slice(0, 20), email: String(form.get('email') ?? '').slice(0, 254) }
-  if (await gesperrt('code')) return { fehler: ZU_VIELE, werte }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+/**
+ * Schritt 2: Name aus der Liste + E-Mail-Adresse mit zugelassener Domain.
+ * Erst der Klick auf den Link in der Mail beweist, dass die Person dieses Postfach nutzt.
+ */
+export async function mitmachen(_: Zustand, form: FormData): Promise<Zustand> {
+  const werte = {
+    person: String(form.get('person') ?? '').slice(0, 36),
+    suche: String(form.get('suche') ?? '').slice(0, 100),
+    email: String(form.get('email') ?? '').slice(0, 254),
+  }
+  if (await gesperrt('mitmachen')) return { fehler: ZU_VIELE, werte }
   if (!(await menschGeprueft(form))) return { fehler: KEIN_MENSCH, werte }
 
-  const code = codeNormalisieren(werte.code)
+  if (!UUID.test(werte.person)) return { fehler: 'Bitte wählen Sie Ihren Namen aus der Liste.', werte }
   const email = eingabe.email(werte.email)
-  // Tippfehler im Format zählen nicht als Fehlversuch — sie verraten nichts über gültige Codes
-  if (!code) return { fehler: 'Der Code hat 8 Zeichen aus Buchstaben und Ziffern. Bitte prüfen Sie Ihre Eingabe.', werte }
   if (!email) return { fehler: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', werte }
-
-  const hash = codeHash(code, process.env.CODE_GEHEIMNIS ?? '')
-  // Pro Code höchstens 5 Bestätigungsmails pro Stunde: Wer einen fremden Code kennt,
-  // kann so weder Postfächer fluten noch die echte Bestätigung dauernd verdrängen.
-  const proCode = `codeTreffer:${hash.slice(0, 32)}`
-  if (await schluesselGesperrt(proCode, 5, 60 * 60)) return { fehler: 'Für diesen Code wurden gerade schon mehrere Mails verschickt. Bitte prüfen Sie Ihr Postfach oder versuchen Sie es in einer Stunde.', werte }
-
-  const doi = neuesToken()
-  const [treffer] = await rpc<{ teilnahme_id: string; abgeordnete_name: string }[]>('code_einreichen', {
-    p_code_hash: hash,
-    p_email: email,
-    p_doi_hash: tokenHash(doi),
-  })
-  // Absichtlich dieselbe Meldung für „unbekannt“, „schon eingelöst“ und „gesperrt“
-  if (!treffer) {
-    await fehlversuch('code')
-    console.warn('[code] Fehlversuch')
+  const domains = await zugelasseneDomains()
+  if (!domainZugelassen(email, domains)) {
+    await fehlversuch('mitmachen')
     return {
-      fehler: 'Dieser Code ist ungültig oder wurde schon verwendet. Haben Sie ihn schon eingelöst, nutzen Sie bitte den Link in Ihrer Bestätigungs-Mail.',
+      fehler: `Mitmachen können nur Abgeordnete und ihre Büros. Bitte nutzen Sie ${domains.length === 1 ? `Ihre Adresse @${domains[0]}` : `eine Adresse von ${domains.map((d) => '@' + d).join(' oder ')}`}.`,
       werte,
     }
   }
 
-  await schluesselZaehlen(proCode, 5, 60 * 60)
+  // Höchstens 3 Bestätigungsmails pro Adresse und 5 pro Person in der Stunde:
+  // So lässt sich weder ein Postfach fluten noch eine echte Anmeldung dauernd verdrängen.
+  const proAdresse = `mail:${fingerabdruck(email)}`
+  const proPerson = `person:${werte.person}`
+  if ((await schluesselGesperrt(proAdresse, 3, 60 * 60)) || (await schluesselGesperrt(proPerson, 5, 60 * 60))) {
+    return { fehler: 'Wir haben gerade schon mehrere Mails dazu verschickt. Bitte prüfen Sie Ihr Postfach (auch den Spam-Ordner) oder versuchen Sie es in einer Stunde.', werte }
+  }
+
+  const doi = neuesToken()
+  const [r] = await rpc<{ ergebnis: string; abgeordnete_name: string | null }[]>('teilnahme_anfragen', {
+    p_abgeordnete_id: werte.person,
+    p_email: email,
+    p_doi_hash: tokenHash(doi),
+  })
+  if (r.ergebnis === 'unbekannt') {
+    await fehlversuch('mitmachen')
+    return { fehler: 'Bitte wählen Sie Ihren Namen aus der Liste.', werte }
+  }
+  if (r.ergebnis === 'vergeben') {
+    const kontakt = process.env.MAIL_ANTWORT_AN ? ` an ${process.env.MAIL_ANTWORT_AN}` : ''
+    return {
+      fehler: `Für ${r.abgeordnete_name} liegt bereits ein bestätigter Eintrag vor. Falls das nicht Sie oder Ihr Büro waren, schreiben Sie uns bitte${kontakt}.`,
+      werte,
+    }
+  }
+
+  await schluesselZaehlen(proAdresse, 3, 60 * 60)
+  await schluesselZaehlen(proPerson, 5, 60 * 60)
   const link = appUrl(`/bestaetigen/${doi}`)
   try {
-    await schicke(email, bestaetigungsMail(treffer.abgeordnete_name, link), link)
+    await schicke(email, bestaetigungsMail(r.abgeordnete_name ?? '', link), link)
   } catch (e) {
     console.error('[mail] Bestätigung nicht verschickt:', (e as Error).message)
     return { fehler: 'Die Mail konnte gerade nicht verschickt werden. Bitte versuchen Sie es gleich noch einmal.', werte }
@@ -75,8 +98,8 @@ export async function bestaetigen(_: Zustand, form: FormData): Promise<Zustand> 
   const ergebnis = await rpc<string>('doi_bestaetigen', { p_doi_hash: tokenHash(token), p_sitzung_hash: tokenHash(sitzung) })
   const meldungen: Record<string, string> = {
     ungueltig: 'Dieser Link ist ungültig. Bitte nutzen Sie den Link aus der neuesten Mail.',
-    abgelaufen: 'Dieser Link ist abgelaufen. Bitte geben Sie Ihren Code noch einmal ein.',
-    vergeben: 'Dieser Code wurde inzwischen schon verwendet oder gesperrt.',
+    abgelaufen: 'Dieser Link ist abgelaufen. Bitte melden Sie sich unter „Mitmachen“ noch einmal an.',
+    vergeben: 'Für diesen Namen hat inzwischen schon jemand anderes bestätigt. Bitte schreiben Sie uns, falls das nicht Sie oder Ihr Büro waren.',
     erledigt: 'Sie haben Ihren Satz schon abgeschickt. Danke!',
   }
   if (ergebnis !== 'ok') {
@@ -137,26 +160,4 @@ export async function zurueckziehen(_: Zustand, form: FormData): Promise<Zustand
   }
   updateTag('stimmen') // sofort aus der öffentlichen Liste, nicht erst nach Ablauf des Zwischenspeichers
   redirect('/zurueckziehen/erledigt')
-}
-
-export async function codeVerloren(_: Zustand, form: FormData): Promise<Zustand> {
-  const werte = {
-    name: String(form.get('name') ?? '').slice(0, 200),
-    partei: String(form.get('partei') ?? '').slice(0, 100),
-    email: String(form.get('email') ?? '').slice(0, 254),
-  }
-  if (!(await erlaubt('codeVerloren'))) return { fehler: 'Zu viele Anfragen. Bitte versuchen Sie es in einer Stunde noch einmal.', werte }
-  if (!(await menschGeprueft(form))) return { fehler: KEIN_MENSCH, werte }
-  const name = eingabe.text(werte.name, 200)
-  const partei = eingabe.text(werte.partei, 100)
-  const email = eingabe.email(werte.email)
-  if (!name || !partei) return { fehler: 'Bitte geben Sie Ihren Namen und Ihre Partei an.', werte }
-  if (!email) return { fehler: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', werte }
-
-  const { error } = await db().from('code_anfragen').insert({ name, partei, email })
-  if (error) {
-    console.error('[db] code_anfragen:', error.code)
-    return { fehler: 'Das hat gerade nicht geklappt. Bitte versuchen Sie es gleich noch einmal.', werte }
-  }
-  redirect('/code-verloren/danke')
 }

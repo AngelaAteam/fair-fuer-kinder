@@ -2,13 +2,25 @@
 
 Stand Phase 4. Den vollständigen Check nach OWASP Top 10 gibt es in Phase 5 als eigene Datei.
 
-## Gegen das Erraten von Codes
-- 8 Zeichen aus 32 → rund 1,1 Billionen Möglichkeiten. Erzeugt werden sie mit kryptografisch sicherem Zufall (`src/lib/codes.ts`).
-- In der Datenbank liegt nur ein HMAC-Fingerabdruck mit einem Geheimnis vom Server (`CODE_GEHEIMNIS`). Eine gestohlene Datenbank verrät keine Codes.
-- **Sperre nach Fehlversuchen:** höchstens 10 falsche Codes pro Besucher in 15 Minuten. Es zählen nur Fehlversuche, weil sich Bundestagsbüros vermutlich eine Internet-Adresse teilen.
-- **Alarm-Mail** an `ALARM_EMAIL`, wenn über alle Besucher hinweg mehr als 30 Fehlversuche in 10 Minuten passieren. Höchstens eine Mail pro Stunde.
-- **Captcha (Cloudflare Turnstile)** auf Code-Eingabe, „Code verloren?“, Admin-Anmeldung und „Zugang anfordern“. Meist unsichtbar. Der Server prüft jedes Ergebnis bei Cloudflare.
-- Bei falschem, eingelöstem oder gesperrtem Code kommt immer dieselbe Meldung. Das verrät nichts darüber, ob ein Code existiert.
+## Wer mitmachen darf (seit 02.11.2026: ohne Codes)
+- Mitmachen heißt: einen **Namen aus der Abgeordneten-Liste** wählen und eine **E-Mail-Adresse mit zugelassener Domain** (Google Sheet, zurzeit `@bundestag.de`) per Link bestätigen. Name und Partei kommen nur aus der Liste.
+- Die Domain wird exakt geprüft (`x@bundestag.de.evil.com`, `x@sub.bundestag.de` und `x@fake-bundestag.de` werden abgewiesen, dafür gibt es Tests).
+- **Restrisiko:** Jede Person mit einer @bundestag.de-Adresse (auch Mitarbeitende) kann jeden Namen wählen. Dagegen helfen:
+  - jeder Name nur einmal
+  - jeder Eintrag geht vor der Veröffentlichung durch die Moderation
+  - Adress-Ampel (passt / Büro / passt nicht)
+  - „Ablehnen“ gibt den Namen wieder frei
+  - Admin-Protokoll
+- **Bremsen:**
+  - höchstens 10 abgewiesene Anmeldungen pro Besucher in 15 Minuten
+  - 3 Bestätigungsmails pro Adresse und 5 pro Name pro Stunde
+  - Captcha (Cloudflare Turnstile)
+  - Alarm-Mail bei mehr als 30 abgewiesenen Anmeldungen in 10 Minuten
+- **Listen aus dem Google Sheet:**
+  - nur zwei Tabs sind als CSV veröffentlicht
+  - Abgleich alle 15 Minuten über einen geschützten Aufruf (Geheimnis, von außen per nginx gesperrt)
+  - leere oder stark geschrumpfte Listen werden nicht übernommen
+  - fällt Google aus, gilt der letzte Stand
 
 ## Gegen eingeschleusten Code (XSS)
 - React gibt alles, was Menschen eingeben, nur als Text aus. Es gibt kein `dangerouslySetInnerHTML`. Getestet mit einem `<script>` im Satz.

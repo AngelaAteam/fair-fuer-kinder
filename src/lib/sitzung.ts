@@ -1,6 +1,6 @@
 import 'server-only'
 import { cookies } from 'next/headers'
-import { istToken, tokenHash } from './codes'
+import { istToken, tokenHash } from './tokens'
 import { rpc } from './db'
 
 // __Host- erzwingt: nur über HTTPS, nur für genau diese Domain (nicht *.ateam.berlin), Pfad /

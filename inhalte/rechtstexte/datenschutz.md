@@ -6,19 +6,15 @@
 
 ## 2. Worum geht es auf dieser Seite?
 
-Abgeordnete des Deutschen Bundestags können sich mit einem persönlichen Einladungscode anmelden und öffentlich mit einem Satz für finanzielle Gerechtigkeit für Alleinerziehende-Familien aussprechen.
+Abgeordnete des Deutschen Bundestags (oder ihre Büros) wählen ihren Namen aus der Liste der Abgeordneten, bestätigen eine dienstliche E-Mail-Adresse und sprechen sich öffentlich mit einem Satz für finanzielle Gerechtigkeit für Alleinerziehende-Familien aus.
 
 ## 3. Welche Daten verarbeiten wir — und warum?
 
-**Einladungsliste.** Name, Partei, ggf. Wahlkreis und dienstliche E-Mail-Adresse von Abgeordneten. Diese Angaben stammen aus öffentlich zugänglichen Quellen ([Quelle, z. B. Bundestag]). Wir nutzen sie, um die Einladung mit dem persönlichen Code zu verschicken. Rechtsgrundlage: berechtigtes Interesse an der Ansprache von Mandatsträgerinnen und Mandatsträgern zu einem politischen Anliegen (Art. 6 Abs. 1 lit. f DSGVO).
+**Liste der Abgeordneten.** Vorname, Nachname, akademischer Titel, Partei, Fraktion und ggf. dienstliche E-Mail-Adresse der Mitglieder des Deutschen Bundestags. Diese Angaben stammen aus öffentlich zugänglichen Quellen ([Quelle, z. B. bundestag.de]). Wir nutzen sie, damit Abgeordnete sich auf der Seite auswählen können, und um Einladungen zu verschicken. Rechtsgrundlage: berechtigtes Interesse an der Ansprache von Mandatsträgerinnen und Mandatsträgern zu einem politischen Anliegen (Art. 6 Abs. 1 lit. f DSGVO).
 
-**Einladungscodes.** Wir speichern die Codes nicht im Klartext, sondern nur als nicht umkehrbaren Fingerabdruck.
-
-**Teilnahme.** Wenn Sie mitmachen, verarbeiten wir die von Ihnen angegebene E-Mail-Adresse (für die Bestätigung und die Eingangsbestätigung) und Ihren Satz. Rechtsgrundlage: Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).
+**Teilnahme.** Wenn Sie mitmachen, verarbeiten wir die von Ihnen angegebene dienstliche E-Mail-Adresse (für die Bestätigung, die Eingangsbestätigung und um zu prüfen, ob sie zur gewählten Person bzw. ihrem Büro gehört) und Ihren Satz. Wir akzeptieren nur Adressen bestimmter Domains (z. B. @bundestag.de). Rechtsgrundlage: Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).
 
 **Veröffentlichung.** Mit Ihrer ausdrücklichen Einwilligung veröffentlichen wir Ihren Namen, Ihre Partei und Ihren Satz auf dieser Seite, frühestens ab dem angekündigten Datum und erst nach unserer Prüfung. Ihre E-Mail-Adresse wird nie veröffentlicht.
-
-**„Code verloren?“** Name, Partei und E-Mail-Adresse, um Ihre Anfrage zu prüfen und Ihnen einen neuen Code zu schicken (Art. 6 Abs. 1 lit. b und f DSGVO).
 
 **Schutz vor Missbrauch.** Um Angriffe abzuwehren, zählen wir fehlgeschlagene Versuche pro Besucher. Dafür speichern wir keine IP-Adresse, sondern nur einen nicht umkehrbaren Fingerabdruck davon, höchstens 24 Stunden lang (Art. 6 Abs. 1 lit. f DSGVO).
 
@@ -30,7 +26,7 @@ Wir setzen nur technisch notwendige Cookies: ein Sitzungs-Cookie, solange Sie Ih
 
 - Nicht bestätigte Anmeldungen: höchstens 3 Tage.
 - Zurückgezogene Einträge: Satz und E-Mail-Adresse werden sofort gelöscht.
-- „Code verloren?“-Anfragen: 30 Tage nach Bearbeitung.
+- E-Mail-Adresse bei eingereichten Einträgen: 30 Tage nach Eingang.
 - Alle übrigen Daten: bis zum Ende der Kampagne, spätestens [Datum]. Danach löschen wir sie.
 
 ## 6. Dienstleister

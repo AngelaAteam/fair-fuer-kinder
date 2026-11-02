@@ -9,7 +9,7 @@ export default function Postfach() {
     <Seite>
       <Titel>Bitte prüfen Sie Ihr Postfach</Titel>
       <p className="text-lg">Wir haben Ihnen eine E-Mail mit einem Bestätigungslink geschickt. Der Link ist 48 Stunden gültig.</p>
-      <p>Keine Mail da? Schauen Sie bitte im Spam-Ordner nach oder geben Sie Ihren Code noch einmal ein.</p>
+      <p>Keine Mail da? Schauen Sie bitte im Spam-Ordner nach oder melden Sie sich noch einmal an.</p>
     </Seite>
   )
 }

@@ -1,0 +1,9 @@
+[Unit]
+Description=Fair für Kinder – Listen alle 15 Minuten abgleichen
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

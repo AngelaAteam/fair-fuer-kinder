@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useEffect, useRef, useState } from 'react'
-import { bestaetigen, codeEinreichen, codeVerloren, satzEinreichen, zurueckziehen, type Zustand } from '@/app/aktionen'
+import { useActionState, useMemo, useState } from 'react'
+import { bestaetigen, mitmachen, satzEinreichen, zurueckziehen, type Zustand } from '@/app/aktionen'
 import { Fehler, SendenKnopf } from './formular'
 import { Turnstile } from './Turnstile'
 import { Feld } from './ui'
@@ -10,38 +10,89 @@ import { Feld } from './ui'
 const SATZ_MAX = 280
 const start: Zustand = {}
 
-export function MitmachenFormular({ siteKey }: { siteKey: string }) {
-  const [zustand, aktion] = useActionState(codeEinreichen, start)
-  const codeFeld = useRef<HTMLInputElement>(null)
+type Person = { id: string; name: string; partei: string }
 
-  // Link aus der Einladungsmail: …/mitmachen#code=K7MX4PRH füllt das Feld vor.
-  // Der Teil hinter # geht nie an einen Server; danach wird er aus der Adresszeile entfernt.
-  useEffect(() => {
-    const code = new URLSearchParams(window.location.hash.slice(1)).get('code')
-    if (code && codeFeld.current && /^[A-Z0-9]{8}$/.test(code)) {
-      codeFeld.current.value = `${code.slice(0, 4)}-${code.slice(4)}`
-      history.replaceState(null, '', window.location.pathname)
-      document.getElementById('email')?.focus()
-    }
-  }, [])
+/** Für die Suche: Groß/klein, Akzente und ß egal („ahmetovic“ findet „Ahmetović“) */
+const vereinfachen = (t: string) => t.toLowerCase().replace(/ß/g, 'ss').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
 
+function NamensSuche({ personen, person, suche }: { personen: Person[]; person?: string; suche?: string }) {
+  const [text, setText] = useState(suche ?? '')
+  const [gewaehlt, setGewaehlt] = useState(person ?? '')
+  const auswahl = personen.find((p) => p.id === gewaehlt)
+  const treffer = useMemo(() => {
+    const teile = vereinfachen(text.trim()).split(/\s+/).filter(Boolean)
+    if (teile.join('').length < 2) return []
+    return personen.filter((p) => teile.every((t) => vereinfachen(p.name).includes(t))).slice(0, 8)
+  }, [text, personen])
+
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-1 font-semibold">Ihr Name</legend>
+      <input type="hidden" name="person" value={gewaehlt} />
+      <input type="hidden" name="suche" value={text} />
+      {auswahl ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-black bg-gelb p-3">
+          <span className="text-lg">
+            <strong>{auswahl.name}</strong> ({auswahl.partei})
+          </span>
+          <button type="button" className="underline underline-offset-4" onClick={() => setGewaehlt('')}>
+            Anderen Namen wählen
+          </button>
+        </div>
+      ) : (
+        <>
+          <label htmlFor="namenssuche" className="text-sm">Namen suchen (mindestens 2 Buchstaben, z. B. Ihr Nachname)</label>
+          <input
+            id="namenssuche"
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            aria-describedby="treffer-anzahl"
+            className="min-h-12 border-2 border-black bg-white px-3 text-lg"
+          />
+          <p id="treffer-anzahl" role="status" className="text-sm">
+            {text.trim().length >= 2 && (treffer.length ? `${treffer.length === 8 ? 'Die ersten 8' : treffer.length} Treffer — bitte auswählen:` : 'Kein Treffer. Bitte anders schreiben.')}
+          </p>
+          {treffer.length > 0 && (
+            <ul className="flex flex-col divide-y divide-black border-2 border-black">
+              {treffer.map((p) => (
+                <li key={p.id}>
+                  <label className="flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2 hover:bg-gruen">
+                    <input type="radio" name="person_liste" value={p.id} onChange={() => setGewaehlt(p.id)} className="size-5 accent-black" />
+                    <span>
+                      {p.name} <span className="text-sm">({p.partei})</span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      <p className="text-sm">Sie sind im Büro einer oder eines Abgeordneten? Dann wählen Sie bitte deren oder dessen Namen.</p>
+    </fieldset>
+  )
+}
+
+export function MitmachenFormular({ siteKey, personen, domains }: { siteKey: string; personen: Person[]; domains: string[] }) {
+  const [zustand, aktion] = useActionState(mitmachen, start)
+  const adressen = domains.map((d) => '@' + d).join(' oder ')
   return (
     <form key={JSON.stringify(zustand.werte ?? {})} action={aktion} className="flex flex-col gap-5" noValidate>
       <Fehler text={zustand.fehler} />
+      <NamensSuche personen={personen} person={zustand.werte?.person} suche={zustand.werte?.suche} />
       <Feld
-        ref={codeFeld}
-        id="code"
-        label="Einladungscode"
-        hinweis="8 Zeichen, steht in Ihrer Einladung"
-        defaultValue={zustand.werte?.code}
-        autoComplete="one-time-code"
-        autoCapitalize="characters"
-        spellCheck={false}
-        maxLength={9}
-        className="min-h-12 border-2 border-black bg-white px-3 font-mono text-2xl uppercase tracking-[0.3em]"
+        id="email"
+        label="Ihre E-Mail-Adresse"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        defaultValue={zustand.werte?.email}
+        hinweis={`Nur Adressen mit ${adressen}. Wir schicken einen Link zur Bestätigung dorthin.`}
         required
       />
-      <Feld id="email" label="E-Mail-Adresse" type="email" autoComplete="email" inputMode="email" defaultValue={zustand.werte?.email} required />
       <Turnstile siteKey={siteKey} neu={zustand} />
       <SendenKnopf>Weiter</SendenKnopf>
     </form>
@@ -70,7 +121,7 @@ export function SatzFormular({ name, partei }: { name: string; partei: string })
           Ich, <span className="bg-gelb px-1">{name}</span>, bin für finanzielle Gerechtigkeit, weil …
         </label>
       </h1>
-      <p className="text-sm">Name und Partei ({partei}) stammen aus Ihrem Einladungscode.</p>
+      <p className="text-sm">Name und Partei ({partei}) stammen aus der Abgeordneten-Liste.</p>
       <Fehler text={zustand.fehler} />
       <div className="flex flex-col gap-1">
         <textarea
@@ -109,28 +160,6 @@ export function ZurueckziehenFormular({ token }: { token: string }) {
       <Fehler text={zustand.fehler} />
       <input type="hidden" name="token" value={token} />
       <SendenKnopf>Eintrag zurückziehen</SendenKnopf>
-    </form>
-  )
-}
-
-export function CodeVerlorenFormular({ siteKey }: { siteKey: string }) {
-  const [zustand, aktion] = useActionState(codeVerloren, start)
-  return (
-    <form key={JSON.stringify(zustand.werte ?? {})} action={aktion} className="flex flex-col gap-5" noValidate>
-      <Fehler text={zustand.fehler} />
-      <Feld id="name" label="Vor- und Nachname" autoComplete="name" defaultValue={zustand.werte?.name} required />
-      <Feld id="partei" label="Partei / Fraktion" defaultValue={zustand.werte?.partei} required />
-      <Feld
-        id="email"
-        label="E-Mail-Adresse"
-        type="email"
-        autoComplete="email"
-        defaultValue={zustand.werte?.email}
-        hinweis="Am besten Ihre offizielle Bundestags-Adresse, dann geht die Prüfung schneller."
-        required
-      />
-      <Turnstile siteKey={siteKey} neu={zustand} />
-      <SendenKnopf>Anfrage senden</SendenKnopf>
     </form>
   )
 }
