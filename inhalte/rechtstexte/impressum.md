@@ -4,6 +4,8 @@ FAIR FÜR KINDER e.V.
 Choriner Str. 57
 10435 Berlin
 
+Vertreten durch den Vorstand: Delia Keller
+
 Registergericht: Amtsgericht Charlottenburg, Berlin
 Vereinsregister: VR 36517 B
 

@@ -4,7 +4,7 @@ Alleinerziehende leisten täglich so viel und werden steuerlich benachteiligt. 4
 
 ## Welche Parteien können teilnehmen?
 
-Alle demokratischen Parteien.
+Alle demokratischen Parteien. Die AfD Sachsen-Anhalt schreibt in ihrem Regierungsprogramm 2026 (S. 17) zu Alleinerziehenden: „Jedem Versuch jedoch, unter dem Deckmantel von Progressivität sogenannte ‚Einelternfamilien‘ als normalen, fortschrittlichen oder gar erstrebenswerten Lebensentwurf zu propagieren, stellen wir uns entschieden entgegen.“
 
 ## Was möchte der Appell erreichen?
 

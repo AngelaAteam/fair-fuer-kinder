@@ -1,9 +1,7 @@
-// Das Logo der Initiative ist reiner Text: weiße Großbuchstaben auf Magenta.
-// Logos sind von der WCAG-Kontrastregel ausgenommen, darum bleibt es wie im Original.
+import Image from 'next/image'
+import logo from '../../public/logo-fair-fuer-kinder.jpg'
+
+// Original-Logo der Initiative (weiße Schrift auf Pink)
 export function Logo() {
-  return (
-    <span className="inline-block bg-magenta px-2 py-1 font-titel text-xl uppercase leading-none tracking-wide text-white">
-      Fair für Kinder
-    </span>
-  )
+  return <Image src={logo} alt="Fair für Kinder" priority className="h-auto w-48 sm:w-56" sizes="224px" />
 }

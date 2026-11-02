@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Tab-Icon: schwarzes „A“ auf Pink (Farbe der Initiative) -->
-  <rect width="64" height="64" rx="10" fill="#fb00ff"/>
+  <rect width="64" height="64" rx="10" fill="#e600ff"/>
   <path d="M26.2 10h11.6L52 54H41.4l-2.6-8.6H25.2L22.6 54H12L26.2 10Zm10.2 27.6L32 22.4l-4.4 15.2h8.8Z" fill="#000"/>
 </svg>

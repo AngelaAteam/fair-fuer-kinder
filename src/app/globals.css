@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 /*
- * Markenfarben von fairfuerkinder.de.
- * magenta-text ist eine dunklere Variante für Magenta als Schriftfarbe auf Weiß
- * (Original #FB00FF hat dort nur 3,2:1, WCAG AA verlangt 4,5:1).
+ * Markenfarben laut Farbpalette der Initiative (farben_FFK): Grün 0/255/168, Pink 230/0/255, Gelb 255/255/0.
+ * Knöpfe: schwarze Schrift auf Pink (5,8:1, WCAG AA). magenta-text ist eine dunklere Variante für Pink als
+ * Schriftfarbe auf hellem Grund.
  */
 @theme {
-  --color-gruen: #00ffa1;
-  --color-magenta: #fb00ff;
+  --color-gruen: #00ffa8;
+  --color-magenta: #e600ff;
   --color-magenta-text: #d000d4;
-  --color-gelb: #ffff01;
+  --color-gelb: #ffff00;
   --font-titel: var(--font-sofia-extra-condensed), Arial Narrow, Arial, sans-serif;
   --font-text: var(--font-sofia), Arial, sans-serif;
 }
