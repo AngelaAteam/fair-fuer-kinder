@@ -2,117 +2,58 @@
 
 import { useRouter } from 'next/navigation'
 import { useActionState, useState, useTransition } from 'react'
-import { codeNachschlagen, csvImportieren, csvPruefen, einstellungenSpeichern, personHinzufuegen, type Meldung } from '@/app/admin/aktionen'
+import { einstellungenSpeichern, freigabenUebernehmen, sheetNachtragen, type Meldung } from '@/app/admin/aktionen'
 import { SendenKnopf } from '../formular'
-import { Feld, Hinweis, kleinKnopfHaupt } from '../ui'
+import { Hinweis, kleinKnopf, kleinKnopfHaupt } from '../ui'
 
 const leer: Meldung = {}
 
-export function CodeNachschlagen() {
-  const [m, aktion] = useActionState(codeNachschlagen, leer)
-  return (
-    <form action={aktion} className="flex max-w-md flex-col gap-3">
-      <Feld id="code" label="Code" autoCapitalize="characters" spellCheck={false} maxLength={9} className="min-h-12 border-2 border-black bg-white px-3 font-mono text-xl uppercase tracking-[0.2em]" required />
-      <Hinweis ok={m.ok} fehler={m.fehler} />
-      <SendenKnopf>Nachschlagen</SendenKnopf>
-    </form>
-  )
-}
-
-type Vorschau = Awaited<ReturnType<typeof csvPruefen>>
-
-export function CsvImport() {
-  const [inhalt, setInhalt] = useState('')
-  const [vorschau, setVorschau] = useState<Vorschau | null>(null)
+/** Ein Knopf, der eine Admin-Aktion ausführt, das Ergebnis zeigt und die Seite neu lädt */
+function AktionsKnopf({ aktion, text, haupt = false }: { aktion: () => Promise<Meldung>; text: string; haupt?: boolean }) {
   const [meldung, setMeldung] = useState<Meldung>({})
   const [laeuft, starte] = useTransition()
   const router = useRouter()
-
-  async function dateiGewaehlt(datei: File | undefined) {
-    setVorschau(null)
-    setMeldung({})
-    if (!datei) return
-    if (datei.size > 200_000) return setMeldung({ fehler: 'Datei zu groß (max. 200 KB).' })
-    const text = await datei.text()
-    setInhalt(text)
-    starte(async () => setVorschau(await csvPruefen(text)))
-  }
-
-  const neu = vorschau ? vorschau.zeilen.filter((z) => !z.email || !vorschau.schonDa.includes(z.email)) : []
   return (
-    <div className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 font-semibold">
-        CSV-Datei wählen
-        <input type="file" accept=".csv,text/csv,text/plain" onChange={(e) => dateiGewaehlt(e.target.files?.[0])} className="border-2 border-black p-2 font-normal" />
-      </label>
-      {laeuft && <p>Prüfe Datei …</p>}
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        className={haupt ? kleinKnopfHaupt : kleinKnopf}
+        disabled={laeuft}
+        onClick={() =>
+          starte(async () => {
+            setMeldung(await aktion())
+            router.refresh()
+          })
+        }
+      >
+        {laeuft ? 'Einen Moment …' : text}
+      </button>
       <Hinweis ok={meldung.ok} fehler={meldung.fehler} />
-      {vorschau && (
-        <div className="flex flex-col gap-4">
-          <p className="font-semibold">
-            {neu.length} neue Personen erkannt{vorschau.schonDa.length ? `, ${vorschau.schonDa.length} schon vorhanden (werden übersprungen)` : ''}
-            {vorschau.fehler.length ? `, ${vorschau.fehler.length} Zeilen mit Fehlern` : ''}.
-          </p>
-          {vorschau.fehler.length > 0 && (
-            <ul className="border-2 border-black bg-gelb p-3 text-sm">
-              {vorschau.fehler.map((f) => (
-                <li key={f.zeile}>Zeile {f.zeile}: {f.grund}</li>
-              ))}
-            </ul>
-          )}
-          <div className="max-h-96 overflow-auto border-2 border-black">
-            <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-white">
-                <tr><th className="p-2">Name</th><th className="p-2">Partei</th><th className="p-2">E-Mail</th><th className="p-2">Wahlkreis</th></tr>
-              </thead>
-              <tbody>
-                {neu.slice(0, 1000).map((z, i) => (
-                  <tr key={i} className="border-t border-black/20">
-                    <td className="p-2">{z.name}</td><td className="p-2">{z.partei}</td>
-                    <td className="p-2">{z.email ?? <em>keine (Brief)</em>}</td><td className="p-2">{z.wahlkreis}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {neu.length > 0 && (
-            <button
-              type="button"
-              className={kleinKnopfHaupt}
-              disabled={laeuft}
-              onClick={() =>
-                starte(async () => {
-                  const m = await csvImportieren(inhalt)
-                  setMeldung(m)
-                  if (m.ok) {
-                    setVorschau(null)
-                    router.refresh()
-                  }
-                })
-              }
-            >
-              {neu.length} Personen importieren
-            </button>
-          )}
-        </div>
-      )}
     </div>
   )
 }
 
-export function PersonFormular() {
-  const [m, aktion] = useActionState(personHinzufuegen, leer)
+export const FreigabenKnopf = () => <AktionsKnopf aktion={freigabenUebernehmen} text="Freigaben aus dem Google Sheet übernehmen" haupt />
+export const NachtragenKnopf = () => <AktionsKnopf aktion={sheetNachtragen} text="Verbindung prüfen und fehlende Einträge nachtragen" />
+
+/** Einladungstext zum Kopieren */
+export function EinladungKopieren({ betreff, text }: { betreff: string; text: string }) {
+  const [kopiert, setKopiert] = useState(false)
   return (
-    <form key={m.ok} action={aktion} className="grid max-w-2xl gap-4 sm:grid-cols-2">
-      <Feld id="name" label="Name" required />
-      <Feld id="partei" label="Partei" required />
-      <Feld id="email" label="E-Mail (optional)" type="email" />
-      <Feld id="wahlkreis" label="Wahlkreis (optional)" />
-      <div className="sm:col-span-2 flex flex-col gap-3">
-        <Hinweis ok={m.ok} fehler={m.fehler} />
-        <SendenKnopf>Hinzufügen</SendenKnopf>
-      </div>
-    </form>
+    <div className="flex flex-col gap-2">
+      <p><strong>Betreff:</strong> {betreff}</p>
+      <textarea readOnly value={text} rows={16} aria-label="Einladungstext" className="border-2 border-black p-3 text-sm" />
+      <button
+        type="button"
+        className={kleinKnopf}
+        onClick={async () => {
+          await navigator.clipboard.writeText(`${betreff}\n\n${text}`)
+          setKopiert(true)
+        }}
+      >
+        {kopiert ? 'Kopiert ✓' : 'Text kopieren'}
+      </button>
+    </div>
   )
 }
 

@@ -1,9 +1,9 @@
 # Fair für Kinder: Kampagnenseite
 
-Bundestagsabgeordnete lösen einen persönlichen Einladungscode ein und machen sich öffentlich mit einem Satz für finanzielle Gerechtigkeit für Alleinerziehende-Familien stark.
+Bundestagsabgeordnete (oder ihre Büros) registrieren sich mit Name, Partei und E-Mail und können danach freiwillig ein Zitat teilen. Jede Registrierung landet sofort im Google Sheet (Tab „Unterstützer“); dort wird vor der Veröffentlichung geprüft (Domain offiziell? Name auf der Abgeordneten-Liste?) und freigegeben.
 
 - **Live:** https://delia.ateam.berlin (Admin: `/admin`)
-- **Für den Alltag:** [docs/admin-anleitung.md](docs/admin-anleitung.md) (Codes, Versand, Moderation)
+- **Für den Alltag:** [docs/admin-anleitung.md](docs/admin-anleitung.md) (Einträge, Prüfung im Google Sheet, Freigabe, Einladungstext)
 - **Sicherheit:** [docs/sicherheit.md](docs/sicherheit.md) und [docs/owasp-review.md](docs/owasp-review.md)
 
 ---
@@ -15,7 +15,8 @@ Besucher ──HTTPS──▶ Cloudflare (DNS, später Schutzschild) ──▶ p
                                                                                    │
                                                      Supabase (Datenbank + Admin-Login, Irland/EU) ◀─┤
                                                      Google Workspace (Mails von angela@ateam.berlin) ◀─┤
-                                                     Cloudflare Turnstile (Captcha-Prüfung) ◀────────┘
+                                                     Cloudflare Turnstile (Captcha-Prüfung) ◀────────┤
+                                                     Google Sheet über Apps Script (Einträge, Freigaben) ◀─┘
 ```
 
 | Teil | Wo | Wozu |
@@ -52,6 +53,26 @@ ssh claude@64.226.91.175 'sudo journalctl -u fair-fuer-kinder -n 50 --no-pager'
 
 ---
 
+## Google Sheet verbinden (einmalig, ca. 5 Minuten)
+
+Jeder bestätigte Eintrag landet im Sheet „Bundestag_Abgeordnete_21WP“ im Tab **„Unterstützer“** (das Skript legt die Kopfzeile selbst an). Dafür bekommt das Sheet ein kleines Skript, den „Briefkasten“. Die Seite selbst hat **keinen** Zugang zum Google-Konto.
+
+1. Im Sheet: **Erweiterungen → Apps Script**. Den vorhandenen Text löschen, den Inhalt von [`betrieb/google-apps-script.js`](betrieb/google-apps-script.js) einfügen, **Speichern** (Diskette).
+2. Links **Projekteinstellungen** (Zahnrad) → ganz unten **Skripteigenschaften** → **Skripteigenschaft hinzufügen**: Name `GEHEIMNIS`, Wert = `SHEET_GEHEIMNIS` aus der Server-Einstellung (bekommst du von Claude, nie per Mail weitergeben).
+3. Oben rechts **Bereitstellen → Neue Bereitstellung** → Zahnrad → **Web-App**:
+   - Beschreibung: `Fair für Kinder`
+   - Ausführen als: **Ich**
+   - Zugriff: **Jeder**
+   → **Bereitstellen**. Google fragt nach Berechtigungen: **Zugriff autorisieren** → Konto wählen → bei „Google hat diese App nicht überprüft“ auf **Erweitert → Zu … wechseln (unsicher)** → **Zulassen**. (Das ist dein eigenes Skript in deinem eigenen Sheet.)
+4. Die **Web-App-URL** (endet auf `/exec`) kopieren → in `/etc/fair-fuer-kinder/env` als `SHEET_WEBHOOK_URL=` eintragen → `sudo systemctl restart fair-fuer-kinder`.
+5. Admin → **Einträge & Freigaben** → „Verbindung prüfen und fehlende Einträge nachtragen“.
+
+**Spalten im Tab „Unterstützer“:** ID · Eingang · Name · Partei · E-Mail · Zitat · **Domain offiziell?** · **Name auf Liste?** · **Freigeben (ja/nein)** · Status. Die beiden Prüfspalten rechnet das Sheet selbst aus den Tabs „Zugelassene Domains“ und „Abgeordnete“. Ändert sich eine der Listen, stimmen die Prüfspalten sofort.
+
+**Skript geändert?** Bereitstellen → Bereitstellungen verwalten → Stift → Version „Neue Version“ → Bereitstellen (URL bleibt gleich).
+
+---
+
 ## Notfall
 
 - **Seite wird angegriffen:** In Cloudflare für `delia` die orange Wolke einschalten (falls noch grau). Unter *Security → Settings* den „Under Attack Mode“ aktivieren. Die Seite bremst Angreifer zusätzlich selbst und schickt eine Alarm-Mail.
@@ -60,7 +81,8 @@ ssh claude@64.226.91.175 'sudo journalctl -u fair-fuer-kinder -n 50 --no-pager'
   ssh claude@64.226.91.175 'sudo systemctl stop fair-fuer-kinder'
   ```
   Wieder an: `start` statt `stop`.
-- **Ein Code ist öffentlich geworden:** Admin → Personen → „Code sperren“.
+- **Ein Eintrag unter falschem Namen:** im Sheet bei „Freigeben“ nein eintragen → Admin → Einträge & Freigaben → „Freigaben übernehmen“ (oder direkt im Admin ablehnen).
+- **Spam-Welle (Alarm-Mail):** Cloudflare „Under Attack Mode“; Spam-Einträge im Sheet mit „nein“ markieren (sie werden nie veröffentlicht).
 - **Admin-Handy mit der 2FA-App verloren:** Supabase-Dashboard → Authentication → Users → Person → „Remove MFA factors“. Danach meldet sich die Person neu an und richtet 2FA neu ein.
 
 ---
@@ -80,7 +102,7 @@ So wurde der Server am 13.10.2026 eingerichtet. Alle Dateien liegen in `betrieb/
    sudo mkdir /var/www/fair-fuer-kinder && sudo chown ffk:ffk /var/www/fair-fuer-kinder
    sudo -u ffk -H git clone git@github.com:AngelaAteam/fair-fuer-kinder.git /var/www/fair-fuer-kinder
    ```
-3. **Zugangsdaten nach `/etc/fair-fuer-kinder/env`** (Rechte `640 root:ffk`). Die Werte wie in `.env.local`, aber:
+3. **Zugangsdaten nach `/etc/fair-fuer-kinder/env`** (Rechte `640 root:ffk`). Die Werte wie in `.env.local` (inkl. `SHEET_WEBHOOK_URL`, `SHEET_GEHEIMNIS`, `LISTEN_GEHEIMNIS`), aber:
    - `APP_URL=https://delia.ateam.berlin`
    - **kein** `SUPABASE_ACCESS_TOKEN`
    - `APP_UMGEBUNG=live`, sobald die echten Turnstile-Schlüssel eingetragen sind
@@ -88,10 +110,10 @@ So wurde der Server am 13.10.2026 eingerichtet. Alle Dateien liegen in `betrieb/
    ```bash
    sudo -u ffk -H bash -c 'set -a; . /etc/fair-fuer-kinder/env; set +a; npm ci && npm run build'
    ```
-5. **Dienst und täglicher Aufräum-Lauf:** die drei `.service`/`.timer`-Dateien nach `/etc/systemd/system/` kopieren, dann:
+5. **Dienst, täglicher Aufräum-Lauf und Sheet-Nachtrag (alle 15 Min.):** die `.service`/`.timer`-Dateien aus `betrieb/` nach `/etc/systemd/system/` kopieren, dann:
    ```bash
    sudo systemctl daemon-reload
-   sudo systemctl enable --now fair-fuer-kinder fair-fuer-kinder-aufraeumen.timer
+   sudo systemctl enable --now fair-fuer-kinder fair-fuer-kinder-aufraeumen.timer fair-fuer-kinder-sheet.timer
    ```
 6. **nginx:**
    - `nginx-ffk-zonen.conf` → `/etc/nginx/conf.d/fair-fuer-kinder-zonen.conf`
@@ -153,9 +175,8 @@ npm run dev
 ```
 Die Seite läuft dann auf http://localhost:3014. Die Vorschau in Claude heißt `fair-dev`.
 
-- `npm test`: 29 Tests (Code-Ablauf, doppelt einlösen, falscher Code, Rate-Limit, Rechte, CSV, Mails) in einer Test-Datenbank im Arbeitsspeicher
+- `npm test`: Tests (Registrieren, Zitat nur mit eigenem Schlüssel/einmal/1 Stunde, Freigaben aus dem Sheet, Löschen auf Wunsch, Rate-Limit, Rechte, Mails) in einer Test-Datenbank im Arbeitsspeicher
 - `npm run db:migrieren`: neue Dateien aus `supabase/migrations/` in Supabase einspielen
-- `npm run codes:test -- 3`: drei Test-Abgeordnete mit Code anlegen (im Live-Betrieb gesperrt)
 - Mails an `…@example.com` gehen im Testbetrieb nicht raus, der Link steht im Protokoll.
 - `ADMIN_VORSCHAU=1` in `.env.local` öffnet den Admin ohne Login, aber **nur** mit `npm run dev`. Danach wieder entfernen.
 
@@ -168,7 +189,8 @@ Die Seite läuft dann auf http://localhost:3014. Die Vorschau in Claude heißt `
 - [ ] Impressum und Datenschutzerklärung ausgefüllt und geprüft (`inhalte/rechtstexte/`)
 - [ ] Petitionstext und Ergebnis-Datum im Admin eingetragen
 - [ ] Echte Turnstile-Schlüssel eingetragen, `APP_UMGEBUNG=live`
-- [ ] Testdaten gelöscht (Test-Abgeordnete, Test-Einträge)
+- [ ] Google Sheet verbunden (Apps Script), Test-Registrierung kommt im Tab „Unterstützer“ an
+- [ ] Test-Einträge gelöscht
 - [ ] Testversand an 2–3 befreundete Büros erfolgreich
 - [ ] Supabase-Zugangsschlüssel mit Vollzugriff gelöscht (Supabase → Account → Access Tokens)
 - [ ] Supabase-Backups: Der kostenlose Plan hat **keine** automatischen Backups. Für die Kampagnenzeit „Pro“ (25 $/Monat) empfohlen.

@@ -1,13 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { CodeNachschlagen } from '@/komponenten/admin/AdminFormulare'
 import { verlangeAdmin } from '@/lib/admin/zugang'
 import { db, rpc } from '@/lib/db'
 
 export const metadata: Metadata = { title: 'Admin' }
 
-type Zahlen = Record<'eingeladen' | 'versendet' | 'unzustellbar' | 'eingeloest' | 'wartet' | 'freigegeben' | 'abgelehnt' | 'zurueckgezogen' | 'offene_anfragen', number>
+type Zahlen = Record<'eingereicht' | 'mit_zitat' | 'freigegeben' | 'abgelehnt' | 'geloescht' | 'nicht_im_sheet', number>
 
 export default function Uebersicht() {
   return (
@@ -24,12 +23,14 @@ async function Inhalt() {
     db().from('admin_protokoll').select('id, zeit, admin, aktion').order('zeit', { ascending: false }).limit(15),
   ])
   const kacheln: [string, number, string][] = [
-    ['Eingeladen', z.eingeladen, 'Personen in der Liste'],
-    ['Versendet', z.versendet, 'Einladung per Mail oder Brief raus'],
-    ['Eingelöst', z.eingeloest, 'Code eingegeben und Mail-Link bestätigt'],
-    ['Wartet auf Prüfung', z.wartet, 'Satz geschrieben, noch nicht freigegeben'],
-    ['Freigegeben', z.freigegeben, 'öffentlich sichtbar (ab Ergebnis-Datum)'],
+    ['Offen', z.eingereicht, 'registriert, wartet auf deine Prüfung im Sheet'],
+    ['Mit Zitat', z.mit_zitat, 'haben zusätzlich ein Zitat geteilt'],
+    ['Freigegeben', z.freigegeben, 'öffentlich ab dem Ergebnis-Datum'],
+    ['Abgelehnt', z.abgelehnt, 'wird nicht veröffentlicht'],
+    ['Gelöscht', z.geloescht, 'auf Wunsch gelöscht'],
   ]
+
+
   return (
     <div className="flex flex-col gap-8">
       <h1 className="font-titel text-5xl uppercase">Übersicht</h1>
@@ -42,12 +43,12 @@ async function Inhalt() {
           </li>
         ))}
       </ol>
-      <ul className="flex flex-col gap-1">
-        {z.wartet > 0 && <li><Link href="/admin/eintraege" className="underline">{z.wartet} Einträge warten auf deine Prüfung →</Link></li>}
-        {z.offene_anfragen > 0 && <li><Link href="/admin/anfragen" className="underline">{z.offene_anfragen} offene „Code verloren?“-Anfragen →</Link></li>}
-        {z.unzustellbar > 0 && <li><Link href="/admin/personen" className="underline">{z.unzustellbar} Mails unzustellbar → Brief-Export</Link></li>}
-        <li className="text-sm">Abgelehnt: {z.abgelehnt} · Zurückgezogen: {z.zurueckgezogen}</li>
-      </ul>
+      {z.nicht_im_sheet > 0 && (
+        <p className="border-2 border-black bg-gelb p-3">
+          {z.nicht_im_sheet} Registrierungen, Zitate oder Löschungen sind noch nicht im Google Sheet angekommen. Die Seite versucht es alle 15 Minuten
+          erneut; sofort geht es unter <Link href="/admin/eintraege" className="underline">Einträge & Freigaben</Link>.
+        </p>
+      )}
       <section className="flex flex-col gap-3 border-t-2 border-black pt-6">
         <h2 className="font-titel text-3xl uppercase">Letzte Admin-Aktionen</h2>
         <p className="text-sm">Alles, was im Admin passiert, wird mit Zeit und Person gespeichert. Korrigierte Sätze behalten ihr Original.</p>
@@ -62,11 +63,6 @@ async function Inhalt() {
             ))}
           </ul>
         )}
-      </section>
-      <section className="flex flex-col gap-3 border-t-2 border-black pt-6">
-        <h2 className="font-titel text-3xl uppercase">Wem gehört dieser Code?</h2>
-        <p className="text-sm">Jemand liest dir am Telefon einen Code vor? Gib ihn hier ein.</p>
-        <CodeNachschlagen />
       </section>
     </div>
   )

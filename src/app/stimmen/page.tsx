@@ -41,17 +41,19 @@ async function Liste() {
         {stimmen.length === 0
           ? 'Hier erscheinen bald die ersten Stimmen.'
           : stimmen.length === 1
-            ? 'Eine Abgeordnete oder ein Abgeordneter macht sich stark.'
-            : `${stimmen.length} Abgeordnete machen sich stark.`}
+            ? 'Eine Abgeordnete oder ein Abgeordneter unterstützt Alleinerziehende-Familien.'
+            : `${stimmen.length} Abgeordnete unterstützen Alleinerziehende-Familien.`}
       </p>
       <Teilen titel="Fair für Kinder" text="Abgeordnete machen sich stark für finanzielle Gerechtigkeit für Alleinerziehende-Familien." />
       <ul className="flex flex-col gap-4">
         {stimmen.map((s) => (
           <li key={s.id} className="border-2 border-black p-4">
-            <blockquote className="text-lg leading-snug">
-              <p>„Ich bin für finanzielle Gerechtigkeit, weil {s.satz}“</p>
-            </blockquote>
-            <p className="mt-3 font-titel text-2xl uppercase leading-none">{s.name}</p>
+            {s.satz && (
+              <blockquote className="mb-3 text-lg leading-snug">
+                <p>„Ich bin für finanzielle Gerechtigkeit, weil {s.satz}“</p>
+              </blockquote>
+            )}
+            <p className="font-titel text-2xl uppercase leading-none">{s.name}</p>
             <p className="text-sm">{s.partei}</p>
           </li>
         ))}

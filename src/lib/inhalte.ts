@@ -21,7 +21,7 @@ export async function ladeEinstellungen(): Promise<Einstellungen> {
   return { petitionstext: data.petitionstext ?? '', ergebnisDatum: data.ergebnis_datum ?? '' }
 }
 
-export type Stimme = { id: string; name: string; partei: string; satz: string }
+export type Stimme = { id: string; name: string; partei: string; satz: string | null }
 
 export async function ladeFreigegebeneStimmen(): Promise<Stimme[]> {
   'use cache'

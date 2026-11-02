@@ -1,21 +1,18 @@
 import type { Metadata } from 'next'
-import { turnstileSiteKey } from '@/lib/turnstile'
-import Link from 'next/link'
-import { MitmachenFormular } from '@/komponenten/Formulare'
+import { RegistrierenFormular } from '@/komponenten/Formulare'
 import { Seite, Titel } from '@/komponenten/ui'
+import { PARTEIEN } from '@/lib/parteien'
+import { turnstileSiteKey } from '@/lib/turnstile'
 
 export const metadata: Metadata = { title: 'Mitmachen' }
 
-// Screen 2: Einladungscode + E-Mail
+// Registrierung; danach (freiwillig) ein Zitat im Dialog
 export default function Mitmachen() {
   return (
     <Seite>
       <Titel>Mitmachen</Titel>
-      <p className="text-lg">
-        Geben Sie Ihren persönlichen Einladungscode und eine E-Mail-Adresse ein. Wir schicken Ihnen einen Link zur Bestätigung.
-      </p>
-      <MitmachenFormular siteKey={turnstileSiteKey()} />
-      <Link href="/code-verloren" className="text-lg underline underline-offset-4">Code verloren?</Link>
+      <p className="text-lg">Zeigen Sie, dass Sie Alleinerziehende-Familien unterstützen. Alle Unterstützerinnen und Unterstützer werden gemeinsam veröffentlicht.</p>
+      <RegistrierenFormular siteKey={turnstileSiteKey()} parteien={PARTEIEN} />
     </Seite>
   )
 }

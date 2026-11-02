@@ -1,0 +1,9 @@
+[Unit]
+Description=Fair für Kinder – Google Sheet alle 15 Minuten nachziehen
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

@@ -45,3 +45,17 @@ Siehe README → „Vor dem echten Versand an die Abgeordneten“. Sicherheitsre
 - Supabase-Zugangsschlüssel mit Vollzugriff löschen
 - Backups (Supabase Pro)
 - Cloudflare-Wolke orange und SSL „Full (strict)“
+
+## Nachtrag 02.11.2026: offene Teilnahme, Prüfung im Google Sheet
+
+Codes und Namensliste sind entfallen. Jede Person mit dem Link trägt sich ein und bestätigt per Mail. Geprüft und freigegeben wird im Google Sheet vor der Veröffentlichung (siehe docs/sicherheit.md).
+
+| # | Bewertung | Thema | Maßnahme |
+|---|---|---|---|
+| U1 | mittel, bewusst getragen | Eintrag unter fremdem Namen/fremder Adresse (kein Double-Opt-in, Entscheidung Angela) | Dankes-Mail an die angegebene Adresse mit „Nicht Sie? Antworten“, Domain- und Namensprüfung im Sheet, Freigabe jedes Eintrags, Veröffentlichung erst am Ende, Löschen im Admin, Protokoll |
+| U2 | niedrig | Spam-Welle / Postfach fluten | Turnstile, 30 Einträge pro Besucher in 15 Min., 3 Mails pro Adresse pro Stunde, Alarm ab 60 Einträgen in 10 Min. |
+| U3 | niedrig | Zugriff aufs Google Sheet | kein Google-Zugang auf dem Server. Apps Script nimmt nur drei Aktionen an, nur mit 256-Bit-Geheimnis, schreibt Eingaben als Text (keine Formel-Injection) |
+| U4 | niedrig | Nachtrag-Endpunkt von außen anstoßen | Geheimnis (konstante Zeit verglichen), Pfad per nginx von außen gesperrt |
+| U5 | niedrig | Personenbezogene Daten im Sheet nach Löschwunsch | „Löschen“ im Admin leert die Zeile im Sheet sofort, bei Ausfall per Timer nachgeholt |
+| U7 | niedrig | Fremdes Zitat an einen Eintrag hängen | nur mit dem HttpOnly-/SameSite=Strict-Cookie aus der eigenen Registrierung, einmal, binnen 1 Stunde (getestet) |
+| U6 | entfällt | Code-Erraten, Code-Übernahme (F1, F6) | mit den Codes entfernt |
