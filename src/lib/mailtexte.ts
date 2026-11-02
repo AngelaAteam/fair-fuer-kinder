@@ -49,7 +49,7 @@ export function einladungsText(link: string): { betreff: string; text: string } 
       'die Initiative Fair für Kinder setzt sich für finanzielle Gerechtigkeit für Alleinerziehende-Familien ein. ' +
       'Ich habe mich schon eingetragen — machen Sie mit?\n\n' +
       `${link}\n\n` +
-      'Bitte nutzen Sie Ihre offizielle Adresse (@bundestag.de). Ihr Büro kann das auch für Sie übernehmen.',
+      'Bitte nutzen Sie Ihre offizielle Adresse (z. B. @bundestag.de). Ihr Büro kann das auch für Sie übernehmen.',
   }
 }
 

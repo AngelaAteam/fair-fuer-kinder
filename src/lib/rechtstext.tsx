@@ -22,6 +22,18 @@ export async function ladeFaq(): Promise<{ frage: string; antwort: string }[]> {
     })
 }
 
+/** Hinweisliste der offiziellen Adressen (inhalte/zugelassene-domains.md) */
+export async function ladeDomainHinweis(): Promise<{ domain: string; name: string }[]> {
+  'use cache'
+  const text = await readFile(path.join(process.cwd(), 'inhalte/zugelassene-domains.md'), 'utf8')
+  return text
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .split('\n')
+    .map((z) => z.split('|').map((t) => t.trim()))
+    .filter(([d, n]) => d && n)
+    .map(([domain, name]) => ({ domain, name }))
+}
+
 export async function ladeRechtstext(name: 'impressum' | 'datenschutz'): Promise<string> {
   'use cache'
   return readFile(path.join(process.cwd(), 'inhalte/rechtstexte', `${name}.md`), 'utf8')

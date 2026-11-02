@@ -17,8 +17,8 @@ export default async function Danke() {
       {ergebnisDatum && <p className="text-xl">Alle Unterstützerinnen und Unterstützer werden am {datumLang(ergebnisDatum)} veröffentlicht.</p>}
       <section className="flex flex-col gap-3 border-t-2 border-black pt-6">
         <h2 className="font-titel text-3xl uppercase">Kolleginnen und Kollegen einladen</h2>
-        <p>Je mehr mitmachen, desto lauter wird die Stimme für Alleinerziehende-Familien.</p>
-        <Weitersagen betreff={einladung.betreff} text={`${einladung.betreff}\n\n${einladung.text}`} />
+        <p>Je mehr mitmachen, desto lauter wird die Stimme für Alleinerziehende-Familien. Der Knopf öffnet Ihr Mailprogramm mit einem fertigen Text — Sie tragen nur noch die Empfänger ein.</p>
+        <Weitersagen betreff={einladung.betreff} text={einladung.text} />
       </section>
     </Seite>
   )

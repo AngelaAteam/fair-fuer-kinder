@@ -2,27 +2,42 @@
 
 import { useState } from 'react'
 
-/** Einladung an Kolleginnen und Kollegen: Teilen-Menü am Handy, sonst Text kopieren */
+/**
+ * Einladung an Kolleginnen und Kollegen: Der Knopf öffnet das Mailprogramm mit fertigem
+ * Betreff und Text — Empfänger eintragen, absenden. Zusätzlich lässt sich der Text kopieren.
+ */
 export function Weitersagen({ betreff, text }: { betreff: string; text: string }) {
-  const [meldung, setMeldung] = useState('')
-  async function teilen() {
-    try {
-      if (navigator.share) await navigator.share({ title: betreff, text })
-      else {
-        await navigator.clipboard.writeText(text)
-        setMeldung('Text kopiert — jetzt in eine Mail einfügen.')
-      }
-    } catch {
-      /* Teilen abgebrochen */
-    }
-  }
+  const [kopiert, setKopiert] = useState(false)
+  const mailto = `mailto:?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`
   return (
     <div className="flex flex-col gap-3">
-      <textarea readOnly value={text} rows={9} aria-label="Einladungstext" className="border-2 border-black bg-white p-3 text-sm" />
-      <button type="button" onClick={teilen} className="min-h-12 bg-magenta px-6 py-3 font-titel text-2xl uppercase tracking-wide text-black hover:bg-black hover:text-white">
-        Einladung teilen
-      </button>
-      <p role="status" className="text-sm">{meldung}</p>
+      <a
+        href={mailto}
+        className="inline-flex min-h-12 items-center justify-center bg-magenta px-6 py-3 text-center font-titel text-2xl uppercase tracking-wide text-black hover:bg-black hover:text-white"
+      >
+        Einladung per E-Mail senden
+      </a>
+      <details className="border-2 border-black bg-white text-sm">
+        <summary className="min-h-11 cursor-pointer px-3 py-2 font-semibold">Text ansehen oder kopieren</summary>
+        <div className="flex flex-col gap-2 border-t-2 border-black p-3">
+          <p className="font-semibold">{betreff}</p>
+          <p className="whitespace-pre-line">{text}</p>
+          <button
+            type="button"
+            className="min-h-11 self-start border-2 border-black px-3 font-semibold hover:bg-black hover:text-white"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(`${betreff}\n\n${text}`)
+                setKopiert(true)
+              } catch {
+                /* Kopieren nicht erlaubt */
+              }
+            }}
+          >
+            {kopiert ? 'Kopiert ✓' : 'Text kopieren'}
+          </button>
+        </div>
+      </details>
     </div>
   )
 }

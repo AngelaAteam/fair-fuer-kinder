@@ -68,7 +68,15 @@ function ZitatDialog({ name }: { name: string }) {
 }
 
 /** Schritt 1: Registrierung */
-export function RegistrierenFormular({ siteKey, parteien }: { siteKey: string; parteien: readonly string[] }) {
+export function RegistrierenFormular({
+  siteKey,
+  parteien,
+  domains,
+}: {
+  siteKey: string
+  parteien: readonly string[]
+  domains: { domain: string; name: string }[]
+}) {
   const [zustand, aktion] = useActionState(registrieren, start)
   return (
     <>
@@ -84,16 +92,33 @@ export function RegistrierenFormular({ siteKey, parteien }: { siteKey: string; p
             ))}
           </select>
         </div>
-        <Feld
-          id="email"
-          label="Ihre offizielle E-Mail-Adresse"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          defaultValue={zustand.werte?.email}
-          hinweis="Bitte Ihre Adresse @bundestag.de — Ihr Büro kann das auch für Sie übernehmen."
-          required
-        />
+        <div className="flex flex-col gap-2">
+          <Feld
+            id="email"
+            label="Ihre offizielle E-Mail-Adresse"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            defaultValue={zustand.werte?.email}
+            hinweis="Veröffentlicht werden nur Einträge von offiziellen Adressen, z. B. @bundestag.de. Ihr Büro kann das auch für Sie übernehmen."
+            required
+          />
+          {domains.length > 0 && (
+            <details className="group border-2 border-black bg-white text-sm">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 font-semibold [&::-webkit-details-marker]:hidden">
+                Welche Adressen gelten als offiziell?
+                <span aria-hidden className="text-xl leading-none transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <ul className="flex flex-col gap-1 border-t-2 border-black px-3 py-2">
+                {domains.map((d) => (
+                  <li key={d.domain}>
+                    <span className="font-mono">@{d.domain}</span> · {d.name}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
         <label className="flex items-start gap-3 text-base">
           <input type="checkbox" name="einwilligung" value="ja" required className="mt-1 size-6 shrink-0 accent-black" />
           <span>
