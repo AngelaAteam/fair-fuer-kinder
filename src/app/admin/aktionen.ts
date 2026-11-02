@@ -3,9 +3,9 @@
 import { updateTag } from 'next/cache'
 import { protokolliere } from '@/lib/admin/protokoll'
 import { verlangeAdmin } from '@/lib/admin/zugang'
-import { db } from '@/lib/db'
+import { db, rpc } from '@/lib/db'
 import * as eingabe from '@/lib/eingaben'
-import { freigabenAusSheet, sheetNachziehen, sheetTesten } from '@/lib/sheet'
+import { freigabenAusSheet, loeschenImSheet, sheetNachziehen, sheetTesten } from '@/lib/sheet'
 
 /**
  * Alle Aktionen des Admin-Bereichs. Jede prüft zuerst selbst Login + 2FA (verlangeAdmin) —
@@ -30,7 +30,7 @@ export async function eintragEntscheiden(id: string, entscheidung: 'freigegeben'
     .eq('id', idPruefen(id))
     .in('status', ['eingereicht', 'freigegeben', 'abgelehnt'])
     .select('id')
-  if (error || !data?.length) return { fehler: 'Eintrag nicht gefunden oder inzwischen zurückgezogen.' }
+  if (error || !data?.length) return { fehler: 'Eintrag nicht gefunden oder inzwischen gelöscht.' }
   updateTag('stimmen')
   await protokolliere(admin, `eintrag_${entscheidung}`, id)
   return { ok: { freigegeben: 'Freigegeben — jetzt öffentlich.', abgelehnt: 'Abgelehnt.', eingereicht: 'Zurück in die Warteschlange.' }[entscheidung] }
@@ -47,7 +47,7 @@ export async function eintragBearbeiten(id: string, satz: string): Promise<Meldu
     .eq('id', idPruefen(id))
     .in('status', ['eingereicht', 'freigegeben', 'abgelehnt'])
     .select('id')
-  if (!data?.length) return { fehler: 'Eintrag nicht gefunden oder inzwischen zurückgezogen.' }
+  if (!data?.length) return { fehler: 'Eintrag nicht gefunden oder inzwischen gelöscht.' }
   updateTag('stimmen')
   await protokolliere(admin, 'eintrag_korrigiert', id, { vorher: vorher?.satz ?? null, nachher: neu })
   return { ok: 'Gespeichert. Der Original-Satz bleibt im Hintergrund gespeichert.' }
@@ -76,9 +76,19 @@ export async function sheetNachtragen(): Promise<Meldung> {
   }
   const r = await sheetNachziehen()
   await protokolliere(admin, 'sheet_nachtragen', null, r)
-  return r.offen
-    ? { fehler: `${r.eingetragen} nachgetragen, ${r.zurueckgezogen} Rückzüge übertragen, ${r.offen} noch offen — bitte später erneut versuchen.` }
-    : { ok: `Sheet ist aktuell (${r.eingetragen} nachgetragen, ${r.zurueckgezogen} Rückzüge übertragen).` }
+  const text = `${r.eingetragen} Registrierungen, ${r.zitate} Zitate und ${r.geloescht} Löschungen übertragen`
+  return r.offen ? { fehler: `${text}, ${r.offen} noch offen — bitte später erneut versuchen.` } : { ok: `Sheet ist aktuell (${text}).` }
+}
+
+/** Löschen auf Wunsch der Person (DSGVO): Name, Partei, Adresse, Zitat sofort weg — auch im Sheet */
+export async function eintragLoeschen(id: string): Promise<Meldung> {
+  const { email: admin } = await verlangeAdmin()
+  const geloescht = await rpc<boolean>('eintrag_loeschen', { p_id: idPruefen(id) })
+  if (!geloescht) return { fehler: 'Eintrag nicht gefunden oder schon gelöscht.' }
+  updateTag('stimmen')
+  await protokolliere(admin, 'eintrag_geloescht', id)
+  const imSheet = await loeschenImSheet(id)
+  return { ok: imSheet ? 'Gelöscht — auch im Google Sheet.' : 'Gelöscht. Im Google Sheet wird die Zeile beim nächsten Abgleich geleert.' }
 }
 
 // ── Inhalte ──

@@ -3,13 +3,13 @@
 Stand Phase 4. Den vollständigen Check nach OWASP Top 10 gibt es in Phase 5 als eigene Datei.
 
 ## Wer mitmachen darf (seit 02.11.2026: offen, Prüfung vor Veröffentlichung)
-- Der Link geht nur an Abgeordnete und ihre Büros. Eintragen kann sich jede Person mit dem Link: Name, Partei (Auswahl), E-Mail, Satz, Einwilligung. Erst der Klick auf den Link in der Mail (Double-Opt-in) zählt.
+- Der Link geht nur an Abgeordnete und ihre Büros. Registrieren kann sich jede Person mit dem Link: Name, Partei (Auswahl), E-Mail, Einwilligung. Danach optional ein Zitat (nur aus demselben Browser, einmal, binnen 1 Stunde: HttpOnly-Cookie mit 256-Bit-Schlüssel). Auf Angelas Wunsch gibt es **kein Double-Opt-in**; stattdessen bekommt die angegebene Adresse eine Dankes-Mail mit „Nicht Sie? Antworten Sie, wir löschen.“ So merkt eine Abgeordnete, wenn jemand ihre Adresse benutzt.
 - **Geprüft wird im Google Sheet, vor der Veröffentlichung:** Formeln zeigen „Domain offiziell?“ (Tab „Zugelassene Domains“) und „Name auf Liste?“ (Tab „Abgeordnete“). Veröffentlicht wird nur, was dort mit „Freigeben: ja“ übernommen wurde, und erst ab dem Ergebnis-Datum.
-- **Restrisiko:** Jemand trägt sich unter fremdem Namen ein. Dagegen helfen: Bestätigung per Mail, Domain-Prüfung, Prüfung jedes Eintrags vor der Veröffentlichung, Admin-Protokoll.
+- **Restrisiko (bewusst getragen):** Jemand registriert sich unter fremdem Namen und mit fremder @bundestag.de-Adresse. Die Domain-Prüfung sagt dann „ja“. Dagegen helfen: die Dankes-Mail an die echte Adresse, die Prüfung jedes Eintrags vor der Veröffentlichung, „Löschen“ im Admin und das Admin-Protokoll.
 - **Bremsen:**
   - Captcha (Cloudflare Turnstile)
   - höchstens 30 Einträge pro Besucher in 15 Minuten (großzügig, weil sich Bundestagsbüros vermutlich eine Adresse teilen)
-  - höchstens 3 Bestätigungsmails pro Adresse und Stunde
+  - höchstens 3 Registrierungen pro Adresse und Stunde (Dankes-Mails)
   - Alarm-Mail bei mehr als 60 Einträgen in 10 Minuten (Spam-Welle)
 - **Google Sheet:** Die Seite hat keinen Zugang zum Google-Konto. Sie kann über ein Apps Script („Briefkasten“, `betrieb/google-apps-script.js`) nur:
   - Einträge einwerfen
@@ -27,7 +27,7 @@ Stand Phase 4. Den vollständigen Check nach OWASP Top 10 gibt es in Phase 5 als
 ## Gegen gefälschte Anfragen (CSRF)
 - Next.js-Server-Actions prüfen, ob die Anfrage von der eigenen Seite kommt (Origin-Prüfung).
 - Alle Cookies sind `SameSite=Strict`, `HttpOnly`, `Secure` und `__Host-`. Damit gelten sie nur für genau diese Domain, nicht für `*.ateam.berlin`.
-- Links aus Mails (Bestätigen, Zurückziehen, Admin-Zugang) lösen nichts beim bloßen Öffnen aus. Erst ein Klick auf einen Knopf wirkt. Spamfilter öffnen Links nämlich automatisch.
+- Der Link aus der Admin-Zugangs-Mail löst nichts beim bloßen Öffnen aus. Erst ein Klick auf einen Knopf wirkt. Spamfilter öffnen Links nämlich automatisch.
 
 ## Datenbank
 - Alle Abfragen laufen über feste Funktionen oder den Query-Builder mit Parametern. Es wird nirgends SQL aus Text zusammengesetzt.
@@ -49,7 +49,7 @@ Ausnahme im Testbetrieb: Bei `@example.com`-Adressen steht der Link im Protokoll
 
 ## Datensparsamkeit (DSGVO)
 - Nicht bestätigte Einträge (mit Satz und Adresse) werden nach spätestens 3 Tagen gelöscht.
-- Zurückziehen löscht sofort Name, Partei, Satz und E-Mail-Adresse, in der Datenbank und im Google Sheet.
+- „Löschen“ im Admin (auf Wunsch der Person) entfernt sofort Name, Partei, Zitat und E-Mail-Adresse, in der Datenbank und im Google Sheet.
 - Die Zähler gegen Missbrauch (nur Fingerabdrücke) werden nach 24 Stunden gelöscht.
 - Es gibt nur technisch notwendige Cookies, kein Tracking und keine Google Fonts.
 

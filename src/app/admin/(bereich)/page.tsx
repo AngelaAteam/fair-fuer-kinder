@@ -6,7 +6,7 @@ import { db, rpc } from '@/lib/db'
 
 export const metadata: Metadata = { title: 'Admin' }
 
-type Zahlen = Record<'unbestaetigt' | 'eingereicht' | 'freigegeben' | 'abgelehnt' | 'zurueckgezogen' | 'nicht_im_sheet', number>
+type Zahlen = Record<'eingereicht' | 'mit_zitat' | 'freigegeben' | 'abgelehnt' | 'geloescht' | 'nicht_im_sheet', number>
 
 export default function Uebersicht() {
   return (
@@ -23,12 +23,13 @@ async function Inhalt() {
     db().from('admin_protokoll').select('id, zeit, admin, aktion').order('zeit', { ascending: false }).limit(15),
   ])
   const kacheln: [string, number, string][] = [
-    ['Unbestätigt', z.unbestaetigt, 'eingetragen, Mail-Link noch nicht geklickt'],
-    ['Bestätigt', z.eingereicht, 'wartet auf deine Prüfung im Sheet'],
+    ['Offen', z.eingereicht, 'registriert, wartet auf deine Prüfung im Sheet'],
+    ['Mit Zitat', z.mit_zitat, 'haben zusätzlich ein Zitat geteilt'],
     ['Freigegeben', z.freigegeben, 'öffentlich ab dem Ergebnis-Datum'],
     ['Abgelehnt', z.abgelehnt, 'wird nicht veröffentlicht'],
-    ['Zurückgezogen', z.zurueckgezogen, 'Satz und Daten gelöscht'],
+    ['Gelöscht', z.geloescht, 'auf Wunsch gelöscht'],
   ]
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -44,7 +45,7 @@ async function Inhalt() {
       </ol>
       {z.nicht_im_sheet > 0 && (
         <p className="border-2 border-black bg-gelb p-3">
-          {z.nicht_im_sheet} Einträge oder Rückzüge sind noch nicht im Google Sheet angekommen. Die Seite versucht es alle 15 Minuten
+          {z.nicht_im_sheet} Registrierungen, Zitate oder Löschungen sind noch nicht im Google Sheet angekommen. Die Seite versucht es alle 15 Minuten
           erneut; sofort geht es unter <Link href="/admin/eintraege" className="underline">Einträge & Freigaben</Link>.
         </p>
       )}

@@ -20,7 +20,7 @@ async function Inhalt() {
   await verlangeAdmin()
   // Direkt aus der Datenbank, nicht aus dem Zwischenspeicher — hier soll immer der aktuelle Stand stehen
   const { data } = await db().from('einstellungen').select('petitionstext, ergebnis_datum').eq('id', 1).single()
-  const einladung = einladungsText(appUrl('/mitmachen'), process.env.MAIL_ABSENDER_NAME ?? 'Fair für Kinder')
+  const einladung = einladungsText(appUrl('/mitmachen'))
   return (
     <div className="flex flex-col gap-10">
       <section className="flex flex-col gap-6">
@@ -29,7 +29,7 @@ async function Inhalt() {
       </section>
       <section className="flex max-w-2xl flex-col gap-3 border-t-2 border-black pt-6">
         <h2 className="font-titel text-3xl uppercase">Einladung</h2>
-        <p className="text-sm">Vorlage zum Kopieren für euren eigenen Versand (Mail, Newsletter). Ohne Code — mitmachen kann, wer den Link hat.</p>
+        <p className="text-sm">Vorlage zum Kopieren für euren eigenen Versand. Denselben Text sehen Abgeordnete nach ihrer Registrierung, um Kolleginnen und Kollegen einzuladen.</p>
         <EinladungKopieren betreff={einladung.betreff} text={einladung.text} />
       </section>
     </div>

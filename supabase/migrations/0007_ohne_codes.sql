@@ -1,7 +1,7 @@
 -- Umbau 02.11.2026: keine Codes, keine Prüfung beim Eintragen.
--- Wer den Link hat (Abgeordnete und ihre Büros), trägt Name, Partei, E-Mail und Satz ein und
--- bestätigt per Mail-Link. Jeder bestätigte Eintrag geht sofort ins Google Sheet; dort wird vor der
--- Veröffentlichung geprüft (Domain offiziell? Name auf der Abgeordneten-Liste?) und freigegeben.
+-- Wer den Link hat (Abgeordnete und ihre Büros), registriert sich mit Name, Partei und E-Mail und kann
+-- danach freiwillig ein Zitat teilen. Jeder Eintrag geht sofort ins Google Sheet (Tab „Unterstützer“);
+-- dort wird vor der Veröffentlichung geprüft (Domain offiziell? Name auf der Liste?) und freigegeben.
 
 -- Bisherige Testdaten entfernen
 delete from public.teilnahmen;
@@ -23,7 +23,11 @@ alter table public.teilnahmen
   drop column code_id,
   drop column abgeordnete_id,
   drop column sitzung_hash,
-  drop column sitzung_ablauf;
+  drop column sitzung_ablauf,
+  drop column doi_hash,
+  drop column doi_ablauf,
+  drop column rueckzug_hash,
+  drop column bestaetigt_am;
 drop table public.codes;
 drop table public.code_anfragen;
 drop table public.abgeordnete;
@@ -31,46 +35,36 @@ drop table public.abgeordnete;
 alter table public.teilnahmen
   add column name text check (char_length(name) between 1 and 200),
   add column partei text check (char_length(partei) between 1 and 100),
+  add column zitat_hash text unique,
+  add column zitat_ablauf timestamptz,
   add column im_sheet boolean not null default false,
-  add column sheet_rueckzug_offen boolean not null default false;
--- Status jetzt: unbestaetigt → eingereicht (Link geklickt) → freigegeben | abgelehnt; jederzeit zurueckgezogen
+  add column sheet_zitat_offen boolean not null default false,
+  add column sheet_loeschen_offen boolean not null default false;
+-- Status: eingereicht (registriert) → freigegeben | abgelehnt; geloescht (auf Wunsch, alles Persönliche weg)
 alter table public.teilnahmen drop constraint teilnahmen_status_check;
+alter table public.teilnahmen alter column status set default 'eingereicht';
 alter table public.teilnahmen add constraint teilnahmen_status_check
-  check (status in ('unbestaetigt', 'eingereicht', 'freigegeben', 'abgelehnt', 'zurueckgezogen'));
+  check (status in ('eingereicht', 'freigegeben', 'abgelehnt', 'geloescht'));
 
--- Schritt 1: Eintrag anlegen (noch unbestätigt). Liefert die ID.
-create function public.eintrag_anlegen(p_name text, p_partei text, p_email text, p_satz text, p_doi_hash text)
+-- Registrierung: Name, Partei, E-Mail. Ohne Zitat — das kann im Dialog danach folgen.
+-- p_zitat_hash erlaubt genau diesem Browser, eine Stunde lang ein Zitat nachzureichen.
+create function public.eintrag_anlegen(p_name text, p_partei text, p_email text, p_zitat_hash text)
 returns uuid language sql as $$
-  insert into public.teilnahmen (name, partei, email, satz, satz_original, doi_hash, doi_ablauf, einwilligung_am)
-  values (p_name, p_partei, p_email, p_satz, p_satz, p_doi_hash, now() + interval '48 hours', now())
+  insert into public.teilnahmen (name, partei, email, status, eingereicht_am, einwilligung_am, zitat_hash, zitat_ablauf)
+  values (p_name, p_partei, p_email, 'eingereicht', now(), now(), p_zitat_hash, now() + interval '1 hour')
   returning id
 $$;
 
--- Schritt 2: Klick auf den Mail-Link. Ergebnis: ok | ungueltig | abgelaufen | erledigt
-create function public.eintrag_bestaetigen(p_doi_hash text, p_rueckzug_hash text)
-returns table (ergebnis text, id uuid, name text, partei text, email text, satz text, eingereicht_am timestamptz)
-language plpgsql as $$
+-- Freiwilliges Zitat nachreichen (einmal). Liefert die ID, sonst nichts.
+create function public.zitat_speichern(p_zitat_hash text, p_satz text)
+returns table (id uuid, name text) language plpgsql as $$
 #variable_conflict use_column
-declare
-  t public.teilnahmen%rowtype;
 begin
-  select * into t from public.teilnahmen where doi_hash = p_doi_hash for update;
-  if not found then
-    return query select 'ungueltig'::text, null::uuid, null::text, null::text, null::text, null::text, null::timestamptz;
-    return;
-  end if;
-  if t.status <> 'unbestaetigt' then
-    return query select 'erledigt'::text, null::uuid, null::text, null::text, null::text, null::text, null::timestamptz;
-    return;
-  end if;
-  if t.doi_ablauf < now() then
-    return query select 'abgelaufen'::text, null::uuid, null::text, null::text, null::text, null::text, null::timestamptz;
-    return;
-  end if;
-  update public.teilnahmen
-    set status = 'eingereicht', eingereicht_am = now(), bestaetigt_am = now(), rueckzug_hash = p_rueckzug_hash
-    where id = t.id;
-  return query select 'ok'::text, t.id, t.name, t.partei, t.email, t.satz, now();
+  return query
+    update public.teilnahmen t
+      set satz = p_satz, satz_original = p_satz, zitat_hash = null, zitat_ablauf = null, sheet_zitat_offen = true
+      where t.zitat_hash = p_zitat_hash and t.zitat_ablauf > now() and t.satz is null and t.status = 'eingereicht'
+      returning t.id, t.name;
 end $$;
 
 create function public.oeffentliche_stimmen()
@@ -80,27 +74,15 @@ returns table (id uuid, name text, partei text, satz text) language sql stable a
   order by t.name, t.id
 $$;
 
--- Link „Eintrag zurückziehen“: alles Persönliche sofort weg, auch im Sheet (sheet_rueckzug_offen)
-create function public.zurueckziehen(p_rueckzug_hash text)
-returns table (ergebnis text, id uuid) language plpgsql as $$
-#variable_conflict use_column
-declare
-  t public.teilnahmen%rowtype;
+-- Löschen auf Wunsch (Admin): alles Persönliche sofort weg, auch im Sheet (sheet_loeschen_offen)
+create function public.eintrag_loeschen(p_id uuid)
+returns boolean language plpgsql as $$
 begin
-  select * into t from public.teilnahmen where rueckzug_hash = p_rueckzug_hash for update;
-  if not found then
-    return query select 'ungueltig'::text, null::uuid;
-    return;
-  end if;
-  if t.status = 'zurueckgezogen' then
-    return query select 'schon'::text, t.id;
-    return;
-  end if;
   update public.teilnahmen
-    set status = 'zurueckgezogen', name = null, partei = null, email = null, satz = null, satz_original = null,
-        zurueckgezogen_am = now(), sheet_rueckzug_offen = im_sheet
-    where id = t.id;
-  return query select 'ok'::text, t.id;
+    set status = 'geloescht', name = null, partei = null, email = null, satz = null, satz_original = null,
+        zitat_hash = null, zitat_ablauf = null, zurueckgezogen_am = now(), sheet_loeschen_offen = im_sheet, sheet_zitat_offen = false
+    where id = p_id and status <> 'geloescht';
+  return found;
 end $$;
 
 -- Freigaben aus dem Sheet übernehmen. p_daten = [{id, freigeben: true|false}]; leere Zellen kommen gar nicht erst mit.
@@ -122,22 +104,21 @@ begin
 end $$;
 
 create function public.admin_uebersicht()
-returns table (unbestaetigt integer, eingereicht integer, freigegeben integer, abgelehnt integer, zurueckgezogen integer, nicht_im_sheet integer)
+returns table (eingereicht integer, mit_zitat integer, freigegeben integer, abgelehnt integer, geloescht integer, nicht_im_sheet integer)
 language sql stable as $$
   select
-    (select count(*) from public.teilnahmen where status = 'unbestaetigt')::int,
     (select count(*) from public.teilnahmen where status = 'eingereicht')::int,
+    (select count(*) from public.teilnahmen where status <> 'geloescht' and satz is not null)::int,
     (select count(*) from public.teilnahmen where status = 'freigegeben')::int,
     (select count(*) from public.teilnahmen where status = 'abgelehnt')::int,
-    (select count(*) from public.teilnahmen where status = 'zurueckgezogen')::int,
+    (select count(*) from public.teilnahmen where status = 'geloescht')::int,
     (select count(*) from public.teilnahmen
-      where (status in ('eingereicht', 'freigegeben', 'abgelehnt') and not im_sheet) or sheet_rueckzug_offen)::int
+      where (status <> 'geloescht' and (not im_sheet or sheet_zitat_offen)) or sheet_loeschen_offen)::int
 $$;
 
 create or replace function public.aufraeumen()
 returns void language sql as $$
-  -- Nie bestätigte Einträge (inkl. Satz und Adresse) einen Tag nach Ablauf des Links löschen
-  delete from public.teilnahmen where status = 'unbestaetigt' and doi_ablauf < now() - interval '1 day';
+  update public.teilnahmen set zitat_hash = null, zitat_ablauf = null where zitat_ablauf < now();
   delete from public.rate_limits where fenster_start < now() - interval '1 day';
 $$;
 

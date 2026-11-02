@@ -1,6 +1,6 @@
 # Fair für Kinder: Kampagnenseite
 
-Bundestagsabgeordnete (oder ihre Büros) tragen sich mit Name, Partei, E-Mail und einem Satz ein und bestätigen per Mail. Jeder bestätigte Eintrag landet sofort im Google Sheet; dort wird vor der Veröffentlichung geprüft (Domain offiziell? Name auf der Abgeordneten-Liste?) und freigegeben.
+Bundestagsabgeordnete (oder ihre Büros) registrieren sich mit Name, Partei und E-Mail und können danach freiwillig ein Zitat teilen. Jede Registrierung landet sofort im Google Sheet (Tab „Unterstützer“); dort wird vor der Veröffentlichung geprüft (Domain offiziell? Name auf der Abgeordneten-Liste?) und freigegeben.
 
 - **Live:** https://delia.ateam.berlin (Admin: `/admin`)
 - **Für den Alltag:** [docs/admin-anleitung.md](docs/admin-anleitung.md) (Einträge, Prüfung im Google Sheet, Freigabe, Einladungstext)
@@ -55,7 +55,7 @@ ssh claude@64.226.91.175 'sudo journalctl -u fair-fuer-kinder -n 50 --no-pager'
 
 ## Google Sheet verbinden (einmalig, ca. 5 Minuten)
 
-Jeder bestätigte Eintrag landet im Sheet „Bundestag_Abgeordnete_21WP“ im Tab **„Einträge“** (legt das Skript selbst an). Dafür bekommt das Sheet ein kleines Skript, den „Briefkasten“. Die Seite selbst hat **keinen** Zugang zum Google-Konto.
+Jeder bestätigte Eintrag landet im Sheet „Bundestag_Abgeordnete_21WP“ im Tab **„Unterstützer“** (das Skript legt die Kopfzeile selbst an). Dafür bekommt das Sheet ein kleines Skript, den „Briefkasten“. Die Seite selbst hat **keinen** Zugang zum Google-Konto.
 
 1. Im Sheet: **Erweiterungen → Apps Script**. Den vorhandenen Text löschen, den Inhalt von [`betrieb/google-apps-script.js`](betrieb/google-apps-script.js) einfügen, **Speichern** (Diskette).
 2. Links **Projekteinstellungen** (Zahnrad) → ganz unten **Skripteigenschaften** → **Skripteigenschaft hinzufügen**: Name `GEHEIMNIS`, Wert = `SHEET_GEHEIMNIS` aus der Server-Einstellung (bekommst du von Claude, nie per Mail weitergeben).
@@ -67,7 +67,7 @@ Jeder bestätigte Eintrag landet im Sheet „Bundestag_Abgeordnete_21WP“ im Ta
 4. Die **Web-App-URL** (endet auf `/exec`) kopieren → in `/etc/fair-fuer-kinder/env` als `SHEET_WEBHOOK_URL=` eintragen → `sudo systemctl restart fair-fuer-kinder`.
 5. Admin → **Einträge & Freigaben** → „Verbindung prüfen und fehlende Einträge nachtragen“.
 
-**Spalten im Tab „Einträge“:** ID · Eingang · Name · Partei · E-Mail · Satz · **Domain offiziell?** · **Name auf Liste?** · **Freigeben (ja/nein)** · Status. Die beiden Prüfspalten rechnet das Sheet selbst aus den Tabs „Zugelassene Domains“ und „Abgeordnete“. Ändert sich eine der Listen, stimmen die Prüfspalten sofort.
+**Spalten im Tab „Unterstützer“:** ID · Eingang · Name · Partei · E-Mail · Zitat · **Domain offiziell?** · **Name auf Liste?** · **Freigeben (ja/nein)** · Status. Die beiden Prüfspalten rechnet das Sheet selbst aus den Tabs „Zugelassene Domains“ und „Abgeordnete“. Ändert sich eine der Listen, stimmen die Prüfspalten sofort.
 
 **Skript geändert?** Bereitstellen → Bereitstellungen verwalten → Stift → Version „Neue Version“ → Bereitstellen (URL bleibt gleich).
 
@@ -82,7 +82,7 @@ Jeder bestätigte Eintrag landet im Sheet „Bundestag_Abgeordnete_21WP“ im Ta
   ```
   Wieder an: `start` statt `stop`.
 - **Ein Eintrag unter falschem Namen:** im Sheet bei „Freigeben“ nein eintragen → Admin → Einträge & Freigaben → „Freigaben übernehmen“ (oder direkt im Admin ablehnen).
-- **Spam-Welle (Alarm-Mail):** Cloudflare „Under Attack Mode“; Spam-Einträge bleiben unbestätigt und werden nach 3 Tagen gelöscht.
+- **Spam-Welle (Alarm-Mail):** Cloudflare „Under Attack Mode“; Spam-Einträge im Sheet mit „nein“ markieren (sie werden nie veröffentlicht).
 - **Admin-Handy mit der 2FA-App verloren:** Supabase-Dashboard → Authentication → Users → Person → „Remove MFA factors“. Danach meldet sich die Person neu an und richtet 2FA neu ein.
 
 ---
@@ -175,7 +175,7 @@ npm run dev
 ```
 Die Seite läuft dann auf http://localhost:3014. Die Vorschau in Claude heißt `fair-dev`.
 
-- `npm test`: Tests (Eintragen, Bestätigen, abgelaufene/falsche Links, Freigaben aus dem Sheet, Zurückziehen, Rate-Limit, Rechte, Mails) in einer Test-Datenbank im Arbeitsspeicher
+- `npm test`: Tests (Registrieren, Zitat nur mit eigenem Schlüssel/einmal/1 Stunde, Freigaben aus dem Sheet, Löschen auf Wunsch, Rate-Limit, Rechte, Mails) in einer Test-Datenbank im Arbeitsspeicher
 - `npm run db:migrieren`: neue Dateien aus `supabase/migrations/` in Supabase einspielen
 - Mails an `…@example.com` gehen im Testbetrieb nicht raus, der Link steht im Protokoll.
 - `ADMIN_VORSCHAU=1` in `.env.local` öffnet den Admin ohne Login, aber **nur** mit `npm run dev`. Danach wieder entfernen.
@@ -189,7 +189,7 @@ Die Seite läuft dann auf http://localhost:3014. Die Vorschau in Claude heißt `
 - [ ] Impressum und Datenschutzerklärung ausgefüllt und geprüft (`inhalte/rechtstexte/`)
 - [ ] Petitionstext und Ergebnis-Datum im Admin eingetragen
 - [ ] Echte Turnstile-Schlüssel eingetragen, `APP_UMGEBUNG=live`
-- [ ] Google Sheet verbunden (Apps Script), Test-Eintrag kommt im Tab „Einträge“ an
+- [ ] Google Sheet verbunden (Apps Script), Test-Registrierung kommt im Tab „Unterstützer“ an
 - [ ] Test-Einträge gelöscht
 - [ ] Testversand an 2–3 befreundete Büros erfolgreich
 - [ ] Supabase-Zugangsschlüssel mit Vollzugriff gelöscht (Supabase → Account → Access Tokens)

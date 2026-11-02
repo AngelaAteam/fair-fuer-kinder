@@ -27,20 +27,19 @@ Danach meldest du dich immer so an: **E-Mail + Passwort**, dann den **6-stellige
 ## 2. So läuft das Mitmachen
 
 1. Ihr verschickt den Link `https://delia.ateam.berlin/mitmachen` an die Abgeordneten und ihre Büros. Eine Vorlage findest du unter **Admin → Texte, Datum & Einladung → Einladung**.
-2. Wer den Link hat, trägt ein:
-   - Name
-   - Partei (aus einer Auswahl)
-   - E-Mail-Adresse
-   - den Satz „Ich, …, bin für finanzielle Gerechtigkeit, weil …“
-3. Es kommt eine Mail mit einem Bestätigungslink. **Erst der Klick darauf zählt.** Unbestätigte Einträge werden nach 3 Tagen gelöscht.
-4. **Jeder bestätigte Eintrag steht sofort in deinem Google Sheet**, im Tab **„Einträge“**.
-5. Beim Eintragen wird noch nichts geprüft, wir sammeln. Geprüft wird vor der Veröffentlichung, im Sheet (Abschnitt 3).
+2. Wer den Link hat, **registriert sich** mit Name, Partei (aus einer Auswahl) und E-Mail-Adresse und gibt die Einwilligung. Der Eintrag ist damit sofort gespeichert.
+3. Direkt danach erscheint ein Fenster: **„Schön, dass Sie Alleinerziehende unterstützen! Möchten Sie ein Zitat teilen?“** Das ist freiwillig, man kann „Nein, danke“ klicken.
+4. Danach kommt die Danke-Seite. Dort kann man **Kolleginnen und Kollegen einladen**, mit einem fertigen Text zum Teilen.
+5. Per Mail kommt nur ein kurzes **„Danke, dass Sie Alleinerziehende wertschätzen und unterstützen!“**. Darunter steht klein: „Sie haben sich nicht selbst eingetragen? Dann antworten Sie bitte kurz.“ Bekommst du so eine Antwort, löschst du den Eintrag (Abschnitt 3).
+6. **Jede Registrierung steht sofort in deinem Google Sheet**, im Tab **„Unterstützer“**. Ein Zitat wird in derselben Zeile nachgetragen.
+
+Beim Eintragen wird noch nichts geprüft, wir sammeln. Geprüft wird vor der Veröffentlichung, im Sheet.
 
 ---
 
 ## 3. Prüfen und freigeben: im Google Sheet
 
-Im Tab **„Einträge“** steht jeder bestätigte Eintrag in einer Zeile. Zwei Spalten rechnet das Sheet selbst aus:
+Im Tab **„Unterstützer“** steht jede Registrierung in einer Zeile. Zwei Spalten rechnet das Sheet selbst aus:
 
 | Spalte | Bedeutet | Woher |
 |---|---|---|
@@ -50,19 +49,19 @@ Im Tab **„Einträge“** steht jeder bestätigte Eintrag in einer Zeile. Zwei 
 **Am Prüftag:**
 1. Trag in der Spalte **„Freigeben (ja/nein)“** bei jeder Zeile **ja** oder **nein** ein. Faustregel:
    - Beide Prüfspalten „ja“: normalerweise freigeben.
-   - „Domain offiziell?“ nein: Der Eintrag kommt von keiner offiziellen Adresse. Lieber nein, oder vorher im Büro nachfragen.
-   - „Name auf Liste?“ nein: Oft ist es nur ein Tippfehler oder ein Spitzname. Schau, ob du die Person in der Liste findest.
+   - „Domain offiziell?“ nein: Der Eintrag kommt nicht von einer offiziellen Adresse. Lieber nein, oder vorher im Büro nachfragen.
+   - „Name auf Liste?“ nein: Oft ist es nur ein Tippfehler. Schau, ob du die Person in der Liste findest.
    - Steht jemand doppelt drin: nur eine Zeile mit ja.
 2. Öffne **Admin → Einträge & Freigaben** und klicke auf **„Freigaben aus dem Google Sheet übernehmen“**.
 3. Leere Zellen bleiben unentschieden. Du kannst später ändern und noch einmal übernehmen.
 
-Öffentlich wird alles, was freigegeben ist, **ab dem Ergebnis-Datum** (Abschnitt 4).
+Öffentlich wird alles, was freigegeben ist, **ab dem Ergebnis-Datum**: Name und Partei, und das Zitat, falls es eins gibt.
 
 **Was sonst noch geht:**
-- **Tippfehler** im Satz korrigierst du unter Admin → Einträge & Freigaben → „Tippfehler korrigieren“. Der Original-Satz bleibt gespeichert.
-- **Freigeben oder ablehnen** geht dort auch direkt. Maßgeblich ist, was zuletzt übernommen wurde.
-- **Zieht jemand seinen Eintrag über den Link in der Mail zurück**, wird er sofort gelöscht, auch im Sheet. Dort steht dann „zurückgezogen (gelöscht)“.
-- **„Noch nicht im Sheet“** (gelber Hinweis): Die Seite versucht es alle 15 Minuten erneut, sofort geht es mit „Verbindung prüfen und fehlende Einträge nachtragen“.
+- **Löschen auf Wunsch** (etwa wenn jemand auf die Dankes-Mail antwortet): Admin → Einträge & Freigaben → „Löschen“. Name, Partei, Adresse und Zitat sind sofort weg, auch im Sheet.
+- **Tippfehler** im Zitat korrigierst du dort auch. Der Original-Satz bleibt gespeichert.
+- **Freigeben oder ablehnen** geht auch direkt im Admin. Maßgeblich ist, was zuletzt übernommen wurde.
+- **„Noch nicht im Sheet“** (gelber Hinweis): Die Seite versucht es alle 15 Minuten erneut. Sofort geht es mit „Verbindung prüfen und fehlende Einträge nachtragen“.
 
 ---
 
@@ -72,11 +71,11 @@ Im Tab **„Einträge“** steht jeder bestätigte Eintrag in einer Zeile. Zwei 
 
 | Zahl | Bedeutet |
 |---|---|
-| Unbestätigt | eingetragen, Mail-Link noch nicht geklickt |
-| Bestätigt | wartet auf deine Prüfung im Sheet |
+| Offen | registriert, wartet auf deine Prüfung im Sheet |
+| Mit Zitat | haben zusätzlich ein Zitat geteilt |
 | Freigegeben | wird ab dem Ergebnis-Datum öffentlich gezeigt |
 | Abgelehnt | wird nicht veröffentlicht |
-| Zurückgezogen | Satz und Daten gelöscht |
+| Gelöscht | auf Wunsch gelöscht |
 
 Darunter stehen die **letzten Admin-Aktionen**: wer wann was getan hat.
 
@@ -92,4 +91,4 @@ Darunter stehen die **letzten Admin-Aktionen**: wer wann was getan hat.
 
 Änderungen sind sofort sichtbar.
 
-**Einladung:** Unter „Einladung“ steht ein fertiger Text zum Kopieren für euren eigenen Versand. Er enthält den Link und den Hinweis, die offizielle Adresse (@bundestag.de) zu nutzen.
+**Einladung:** Unter „Einladung“ steht ein fertiger Text zum Kopieren mit dem Link und dem Hinweis auf die offizielle Adresse (@bundestag.de). Denselben Text sehen Abgeordnete nach ihrer Registrierung zum Weitergeben an Kolleginnen und Kollegen.

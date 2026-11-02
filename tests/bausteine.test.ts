@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { email, text } from '../src/lib/eingaben.ts'
-import { eingangsMail } from '../src/lib/mailtexte.ts'
+import { dankeMail } from '../src/lib/mailtexte.ts'
 import { istToken, neuesToken } from '../src/lib/tokens.ts'
 
 test('Tokens: 256 Bit, Format geprüft', () => {
@@ -17,6 +17,6 @@ test('Eingaben werden gesäubert', () => {
 })
 
 test('Mails maskieren eingegebenen Text (kein HTML aus Sätzen)', () => {
-  const mail = eingangsMail('Erika', '<img src=x onerror=alert(1)>', 'https://example.com/zurueckziehen/abc')
+  const mail = dankeMail('<img src=x onerror=alert(1)>')
   assert.ok(!mail.html.includes('<img'))
 })

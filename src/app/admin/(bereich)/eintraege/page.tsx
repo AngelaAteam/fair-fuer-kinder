@@ -21,7 +21,7 @@ async function Inhalt() {
   const { data } = await db()
     .from('teilnahmen')
     .select('id, status, name, partei, email, satz, eingereicht_am, im_sheet')
-    .in('status', ['eingereicht', 'freigegeben', 'abgelehnt', 'zurueckgezogen'])
+    .in('status', ['eingereicht', 'freigegeben', 'abgelehnt', 'geloescht'])
     .order('eingereicht_am', { ascending: true })
   const eintraege: Eintrag[] = (data ?? []).map((t) => ({
     id: t.id,
@@ -39,7 +39,7 @@ async function Inhalt() {
       <section className="flex max-w-2xl flex-col gap-3 border-2 border-black p-4">
         <h2 className="font-titel text-2xl uppercase">Prüfen im Google Sheet</h2>
         <p className="text-sm">
-          Jeder bestätigte Eintrag steht im Sheet im Tab <strong>„Einträge“</strong>, mit den Spalten „Domain offiziell?“ und
+          Jede Registrierung steht im Sheet im Tab <strong>„Unterstützer“</strong>, mit den Spalten „Domain offiziell?“ und
           „Name auf Liste?“. Trag dort in <strong>„Freigeben“</strong> ja oder nein ein und übernimm es dann mit diesem Knopf.
           Leere Zeilen bleiben unentschieden.
         </p>
@@ -54,7 +54,7 @@ async function Inhalt() {
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="font-titel text-3xl uppercase">Alle Einträge</h2>
-        <p className="text-sm">Du kannst hier auch direkt freigeben oder ablehnen; maßgeblich ist, was zuletzt übernommen wurde. Korrigiere höchstens Tippfehler.</p>
+        <p className="text-sm">Du kannst hier auch direkt freigeben oder ablehnen; maßgeblich ist, was zuletzt übernommen wurde. Korrigiere höchstens Tippfehler. „Löschen“ nur auf Wunsch der Person.</p>
         <Moderation eintraege={eintraege} />
       </section>
     </div>

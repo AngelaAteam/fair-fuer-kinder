@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useState } from 'react'
-import { bestaetigen, eintragen, zurueckziehen, type Zustand } from '@/app/aktionen'
+import { useRouter } from 'next/navigation'
+import { useActionState, useEffect, useRef, useState } from 'react'
+import { registrieren, zitatTeilen, type Zustand } from '@/app/aktionen'
 import { Fehler, SendenKnopf } from './formular'
 import { Turnstile } from './Turnstile'
 import { Feld } from './ui'
@@ -10,56 +11,44 @@ import { Feld } from './ui'
 const SATZ_MAX = 280
 const start: Zustand = {}
 
-export function EintragenFormular({ siteKey, parteien }: { siteKey: string; parteien: readonly string[] }) {
-  const [zustand, aktion] = useActionState(eintragen, start)
-  const [name, setName] = useState(zustand.werte?.name ?? '')
-  const [satz, setSatz] = useState(zustand.werte?.satz ?? '')
+/** Schritt 2 (freiwillig): Dialog nach der Registrierung */
+function ZitatDialog({ name }: { name: string }) {
+  const [zustand, aktion] = useActionState(zitatTeilen, start)
+  const [satz, setSatz] = useState('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const router = useRouter()
+  const weiter = () => router.push('/danke')
+
+  useEffect(() => {
+    if (!dialog.current?.open) dialog.current?.showModal()
+  }, [])
+  useEffect(() => {
+    if (zustand.fertig) router.push('/danke')
+  }, [zustand.fertig, router])
+
   const rest = SATZ_MAX - satz.length
   return (
-    <form action={aktion} className="flex flex-col gap-5" noValidate>
-      <Fehler text={zustand.fehler} />
-      <div className="flex flex-col gap-1">
-        <label htmlFor="name" className="font-semibold">Vor- und Nachname</label>
-        <input
-          id="name"
-          name="name"
-          autoComplete="name"
-          maxLength={200}
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="min-h-12 border-2 border-black bg-white px-3 text-lg"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="partei" className="font-semibold">Partei</label>
-        <select id="partei" name="partei" required defaultValue={zustand.werte?.partei ?? ''} className="min-h-12 border-2 border-black bg-white px-3 text-lg">
-          <option value="" disabled>Bitte wählen</option>
-          {parteien.map((p) => (
-            <option key={p} value={p}>{p}</option>
-          ))}
-        </select>
-      </div>
-      <Feld
-        id="email"
-        label="Ihre offizielle E-Mail-Adresse"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        defaultValue={zustand.werte?.email}
-        hinweis="Am besten Ihre Adresse @bundestag.de. Wir schicken einen Link zur Bestätigung dorthin."
-        required
-      />
-      <div className="flex flex-col gap-1">
-        <label htmlFor="satz" className="font-titel text-3xl uppercase leading-[0.95]">
-          Ich, <span className="bg-gelb px-1">{name.trim() || 'Ihr Name'}</span>, bin für finanzielle Gerechtigkeit, weil …
+    <dialog
+      ref={dialog}
+      aria-labelledby="zitat-titel"
+      onCancel={(e) => {
+        e.preventDefault() // Escape = „Nein, danke“
+        weiter()
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-xl border-4 border-black bg-white p-0 backdrop:bg-black/60"
+    >
+      <form action={aktion} className="flex flex-col gap-4 p-5">
+        <h2 id="zitat-titel" className="font-titel text-4xl uppercase leading-[0.95]">Schön, dass Sie Alleinerziehende unterstützen!</h2>
+        <p className="text-lg">Ihre Registrierung ist gespeichert. Möchten Sie zusätzlich ein Zitat teilen? Das ist freiwillig.</p>
+        <Fehler text={zustand.fehler} />
+        <label htmlFor="satz" className="font-titel text-2xl uppercase leading-tight">
+          Ich, <span className="bg-gelb px-1">{name}</span>, bin für finanzielle Gerechtigkeit, weil …
         </label>
         <textarea
           id="satz"
           name="satz"
           rows={4}
           maxLength={SATZ_MAX}
-          required
           value={satz}
           onChange={(e) => setSatz(e.target.value)}
           placeholder="… meine Mama mit einer Alleinerziehenden groß wurde."
@@ -69,39 +58,53 @@ export function EintragenFormular({ siteKey, parteien }: { siteKey: string; part
         <p id="satz-zaehler" className="self-end text-sm" aria-live={rest <= 20 ? 'polite' : 'off'}>
           noch {rest} von {SATZ_MAX} Zeichen
         </p>
-      </div>
-      <label className="flex items-start gap-3 text-base">
-        <input type="checkbox" name="einwilligung" value="ja" required className="mt-1 size-6 shrink-0 accent-black" />
-        <span>
-          Ich bin einverstanden, dass mein Name, meine Partei und mein Satz auf dieser Seite veröffentlicht werden. Ich kann das
-          jederzeit über den Link in der Bestätigungs-Mail zurückziehen. Mehr dazu in der{' '}
-          <Link href="/datenschutz" className="underline underline-offset-4">Datenschutzerklärung</Link>.
-        </span>
-      </label>
-      <Turnstile siteKey={siteKey} neu={zustand} />
-      <SendenKnopf>Eintragen</SendenKnopf>
-    </form>
+        <SendenKnopf>Zitat teilen</SendenKnopf>
+        <button type="button" onClick={weiter} className="min-h-12 underline underline-offset-4">
+          Nein, danke
+        </button>
+      </form>
+    </dialog>
   )
 }
 
-export function BestaetigenFormular({ token }: { token: string }) {
-  const [zustand, aktion] = useActionState(bestaetigen, start)
+/** Schritt 1: Registrierung */
+export function RegistrierenFormular({ siteKey, parteien }: { siteKey: string; parteien: readonly string[] }) {
+  const [zustand, aktion] = useActionState(registrieren, start)
   return (
-    <form action={aktion} className="flex flex-col gap-5">
-      <Fehler text={zustand.fehler} />
-      <input type="hidden" name="token" value={token} />
-      <SendenKnopf>Jetzt bestätigen</SendenKnopf>
-    </form>
-  )
-}
-
-export function ZurueckziehenFormular({ token }: { token: string }) {
-  const [zustand, aktion] = useActionState(zurueckziehen, start)
-  return (
-    <form action={aktion} className="flex flex-col gap-5">
-      <Fehler text={zustand.fehler} />
-      <input type="hidden" name="token" value={token} />
-      <SendenKnopf>Eintrag zurückziehen</SendenKnopf>
-    </form>
+    <>
+      <form key={JSON.stringify(zustand.werte ?? {})} action={aktion} className="flex flex-col gap-5" noValidate>
+        <Fehler text={zustand.fehler} />
+        <Feld id="name" label="Vor- und Nachname" autoComplete="name" maxLength={200} defaultValue={zustand.werte?.name} required />
+        <div className="flex flex-col gap-1">
+          <label htmlFor="partei" className="font-semibold">Partei</label>
+          <select id="partei" name="partei" required defaultValue={zustand.werte?.partei ?? ''} className="min-h-12 border-2 border-black bg-white px-3 text-lg">
+            <option value="" disabled>Bitte wählen</option>
+            {parteien.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
+        </div>
+        <Feld
+          id="email"
+          label="Ihre offizielle E-Mail-Adresse"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          defaultValue={zustand.werte?.email}
+          hinweis="Bitte Ihre Adresse @bundestag.de — Ihr Büro kann das auch für Sie übernehmen."
+          required
+        />
+        <label className="flex items-start gap-3 text-base">
+          <input type="checkbox" name="einwilligung" value="ja" required className="mt-1 size-6 shrink-0 accent-black" />
+          <span>
+            Ich bin einverstanden, dass mein Name, meine Partei und ein Zitat, falls ich eins teile, auf dieser Seite veröffentlicht werden.
+            Mehr dazu in der <Link href="/datenschutz" className="underline underline-offset-4">Datenschutzerklärung</Link>.
+          </span>
+        </label>
+        <Turnstile siteKey={siteKey} neu={zustand} />
+        <SendenKnopf>Unterstützen</SendenKnopf>
+      </form>
+      {zustand.fertig && zustand.name && <ZitatDialog name={zustand.name} />}
+    </>
   )
 }

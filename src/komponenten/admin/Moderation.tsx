@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { eintragBearbeiten, eintragEntscheiden, type Meldung } from '@/app/admin/aktionen'
+import { eintragBearbeiten, eintragEntscheiden, eintragLoeschen, type Meldung } from '@/app/admin/aktionen'
 import { Hinweis, kleinKnopf, kleinKnopfHaupt } from '../ui'
 
 export type Eintrag = {
@@ -10,10 +10,10 @@ export type Eintrag = {
 }
 
 const REITER = [
-  ['eingereicht', 'Wartet'],
+  ['eingereicht', 'Offen'],
   ['freigegeben', 'Freigegeben'],
   ['abgelehnt', 'Abgelehnt'],
-  ['zurueckgezogen', 'Zurückgezogen'],
+  ['geloescht', 'Gelöscht'],
 ] as const
 
 export function Moderation({ eintraege }: { eintraege: Eintrag[] }) {
@@ -63,9 +63,9 @@ export function Moderation({ eintraege }: { eintraege: Eintrag[] }) {
                 </div>
               </>
             ) : (
-              <p className="text-lg">„… weil {e.satz ?? <em>(gelöscht)</em>}“</p>
+              <p className="text-lg">{e.satz ? `„… weil ${e.satz}“` : <em className="text-base">kein Zitat</em>}</p>
             )}
-            {e.status !== 'zurueckgezogen' && bearbeite !== e.id && (
+            {e.status !== 'geloescht' && bearbeite !== e.id && (
               <div className="flex flex-wrap gap-2">
                 {e.status !== 'freigegeben' && (
                   <button className={kleinKnopfHaupt} disabled={laeuft} onClick={() => ausfuehren(() => eintragEntscheiden(e.id, 'freigegeben'))}>Freigeben</button>
@@ -78,7 +78,14 @@ export function Moderation({ eintraege }: { eintraege: Eintrag[] }) {
                 {e.status === 'abgelehnt' && (
                   <button className={kleinKnopf} disabled={laeuft} onClick={() => ausfuehren(() => eintragEntscheiden(e.id, 'eingereicht'))}>Zurück in „Wartet“</button>
                 )}
-                <button className={kleinKnopf} onClick={() => { setBearbeite(e.id); setText(e.satz ?? '') }}>Tippfehler korrigieren</button>
+                {e.satz && <button className={kleinKnopf} onClick={() => { setBearbeite(e.id); setText(e.satz ?? '') }}>Tippfehler korrigieren</button>}
+                <button
+                  className={kleinKnopf}
+                  disabled={laeuft}
+                  onClick={() => confirm(`Eintrag von ${e.name} endgültig löschen (z. B. auf Wunsch der Person)? Das lässt sich nicht rückgängig machen.`) && ausfuehren(() => eintragLoeschen(e.id))}
+                >
+                  Löschen
+                </button>
               </div>
             )}
           </li>

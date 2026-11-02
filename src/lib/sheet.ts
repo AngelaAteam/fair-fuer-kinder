@@ -3,8 +3,8 @@ import { db, rpc } from './db'
 
 /**
  * Verbindung zum Google Sheet über den „Briefkasten“ (Apps Script, betrieb/google-apps-script.js).
- * Der Server hat keinen Zugang zum Google-Konto — er kann nur Einträge einwerfen, Rückzüge melden
- * und die Spalte „Freigeben“ abholen, und das nur mit dem gemeinsamen Geheimnis.
+ * Der Server hat keinen Zugang zum Google-Konto — er kann nur Registrierungen einwerfen, Zitate
+ * nachtragen, Löschungen melden und die Spalte „Freigeben“ abholen, nur mit dem gemeinsamen Geheimnis.
  */
 type Antwort = { ok: boolean; fehler?: string; freigaben?: { id: string; freigeben: boolean }[] }
 
@@ -36,16 +36,19 @@ async function aufruf(daten: Record<string, unknown>): Promise<Antwort> {
   return antwort
 }
 
-export type SheetEintrag = { id: string; name: string; partei: string; email: string; satz: string; eingereicht_am: string }
+export type SheetEintrag = { id: string; name: string; partei: string; email: string; satz: string | null; eingereicht_am: string }
 
 const berlin = (iso: string) =>
   new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Berlin' }).format(new Date(iso))
 
-/** Einen bestätigten Eintrag ins Sheet schreiben. Klappt das nicht, holt der Timer es nach. */
+/** Registrierung ins Sheet schreiben (samt Zitat, falls schon da). Klappt das nicht, holt der Timer es nach. */
 export async function eintragInsSheet(e: SheetEintrag): Promise<boolean> {
   try {
-    await aufruf({ aktion: 'eintragen', eintrag: { id: e.id, eingang: berlin(e.eingereicht_am), name: e.name, partei: e.partei, email: e.email, satz: e.satz } })
-    await db().from('teilnahmen').update({ im_sheet: true }).eq('id', e.id)
+    await aufruf({
+      aktion: 'eintragen',
+      eintrag: { id: e.id, eingang: berlin(e.eingereicht_am), name: e.name, partei: e.partei, email: e.email, zitat: e.satz ?? '' },
+    })
+    await db().from('teilnahmen').update({ im_sheet: true, sheet_zitat_offen: false }).eq('id', e.id)
     return true
   } catch (f) {
     console.error('[sheet] Eintrag nicht übertragen:', (f as Error).message)
@@ -53,34 +56,43 @@ export async function eintragInsSheet(e: SheetEintrag): Promise<boolean> {
   }
 }
 
-export async function rueckzugInsSheet(id: string): Promise<boolean> {
+export async function zitatInsSheet(id: string, zitat: string): Promise<boolean> {
   try {
-    await aufruf({ aktion: 'zurueckziehen', id })
-    await db().from('teilnahmen').update({ sheet_rueckzug_offen: false }).eq('id', id)
+    await aufruf({ aktion: 'zitat', id, zitat })
+    await db().from('teilnahmen').update({ sheet_zitat_offen: false }).eq('id', id)
     return true
   } catch (f) {
-    console.error('[sheet] Rückzug nicht übertragen:', (f as Error).message)
+    console.error('[sheet] Zitat nicht übertragen:', (f as Error).message)
+    return false
+  }
+}
+
+export async function loeschenImSheet(id: string): Promise<boolean> {
+  try {
+    await aufruf({ aktion: 'loeschen', id })
+    await db().from('teilnahmen').update({ sheet_loeschen_offen: false }).eq('id', id)
+    return true
+  } catch (f) {
+    console.error('[sheet] Löschung nicht übertragen:', (f as Error).message)
     return false
   }
 }
 
 /** Alles nachtragen, was noch nicht im Sheet ist (Timer alle 15 Minuten und Admin-Knopf) */
-export async function sheetNachziehen(): Promise<{ eingetragen: number; zurueckgezogen: number; offen: number }> {
-  if (!sheetVerbunden()) return { eingetragen: 0, zurueckgezogen: 0, offen: 0 }
-  const { data: neu } = await db()
-    .from('teilnahmen')
-    .select('id, name, partei, email, satz, eingereicht_am')
-    .in('status', ['eingereicht', 'freigegeben', 'abgelehnt'])
-    .eq('im_sheet', false)
-    .order('eingereicht_am')
-    .limit(100)
+export async function sheetNachziehen(): Promise<{ eingetragen: number; zitate: number; geloescht: number; offen: number }> {
+  if (!sheetVerbunden()) return { eingetragen: 0, zitate: 0, geloescht: 0, offen: 0 }
+  const felder = 'id, name, partei, email, satz, eingereicht_am'
+  const { data: neu } = await db().from('teilnahmen').select(felder).neq('status', 'geloescht').eq('im_sheet', false).order('eingereicht_am').limit(100)
   let eingetragen = 0
   for (const e of (neu ?? []) as SheetEintrag[]) if (await eintragInsSheet(e)) eingetragen++
-  const { data: weg } = await db().from('teilnahmen').select('id').eq('sheet_rueckzug_offen', true).limit(100)
-  let zurueckgezogen = 0
-  for (const w of weg ?? []) if (await rueckzugInsSheet(w.id)) zurueckgezogen++
-  const offen = (neu?.length ?? 0) - eingetragen + (weg?.length ?? 0) - zurueckgezogen
-  return { eingetragen, zurueckgezogen, offen }
+  const { data: mitZitat } = await db().from('teilnahmen').select('id, satz').neq('status', 'geloescht').eq('im_sheet', true).eq('sheet_zitat_offen', true).limit(100)
+  let zitate = 0
+  for (const z of mitZitat ?? []) if (z.satz && (await zitatInsSheet(z.id, z.satz))) zitate++
+  const { data: weg } = await db().from('teilnahmen').select('id').eq('sheet_loeschen_offen', true).limit(100)
+  let geloescht = 0
+  for (const w of weg ?? []) if (await loeschenImSheet(w.id)) geloescht++
+  const offen = (neu?.length ?? 0) - eingetragen + (mitZitat?.length ?? 0) - zitate + (weg?.length ?? 0) - geloescht
+  return { eingetragen, zitate, geloescht, offen }
 }
 
 /** Spalte „Freigeben“ aus dem Sheet übernehmen */
