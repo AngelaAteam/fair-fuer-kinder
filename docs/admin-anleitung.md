@@ -57,6 +57,8 @@ Im Tab **„Unterstützer“** steht jede Registrierung in einer Zeile. Zwei Spa
 
 Öffentlich wird alles, was freigegeben ist, **ab dem Ergebnis-Datum**: Name und Partei, und das Zitat, falls es eins gibt.
 
+**Zähler:** Schon vorher zeigen Startseite und „Mitmachen“, wie viele Einträge freigegeben sind, aufgeteilt nach Partei, ohne Namen. Der Zähler bewegt sich nur, wenn du freigibst. Steht noch niemand auf „ja“, erscheint er gar nicht.
+
 **Was sonst noch geht:**
 - **Löschen auf Wunsch** (etwa wenn jemand auf die Dankes-Mail antwortet): Admin → Einträge & Freigaben → „Löschen“. Name, Partei, Adresse und Zitat sind sofort weg, auch im Sheet.
 - **Tippfehler** im Zitat korrigierst du dort auch. Der Original-Satz bleibt gespeichert.

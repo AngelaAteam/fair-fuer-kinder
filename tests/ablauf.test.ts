@@ -123,6 +123,18 @@ test('Aufräumen entfernt abgelaufene Zitat-Schlüssel, Einträge bleiben', asyn
   assert.equal(await wert('select count(*)::int from teilnahmen'), 1)
 })
 
+test('Zähler: nur freigegebene Einträge, pro Partei, ohne Namen', async () => {
+  const a = await registrieren()
+  const b = await registrieren(neuesToken(), 'Max Mustermann', 'max@bundestag.de')
+  await registrieren(neuesToken(), 'Eva Beispiel', 'eva@bundestag.de')
+  await db.query(`update teilnahmen set status = 'freigegeben' where id = any($1)`, [[a, b]])
+  await db.query(`update teilnahmen set partei = 'CDU' where id = $1`, [b])
+  const { rows } = await db.query<Record<string, unknown>>('select * from stimmen_zaehlen()')
+  assert.deepEqual(rows, [{ partei: 'CDU', anzahl: 1 }, { partei: 'SPD', anzahl: 1 }])
+  assert.equal(await wert('select eintrag_loeschen($1)', [b]), true)
+  assert.equal(await wert('select count(*)::int from stimmen_zaehlen()'), 1, 'Gelöschte zählen nicht')
+})
+
 test('Aufräumen löscht Zähler nach 2 Stunden', async () => {
   await db.exec(`insert into rate_limits (schluessel, fenster_start, anzahl) values ('alt', now() - interval '3 hours', 1), ('neu', now() - interval '30 minutes', 1)`)
   await db.exec('select aufraeumen()')
@@ -146,6 +158,7 @@ test('Browser-Rollen kommen an keine Tabelle und keine Funktion', async () => {
       await assert.rejects(db.query('select * from teilnahmen'), `${rolle} darf teilnahmen nicht lesen`)
       await assert.rejects(db.query(`select eintrag_anlegen('a', 'b', 'c@d.de', 'e', 'v')`))
       await assert.rejects(db.query(`select * from freigaben_uebernehmen('[]')`))
+      await assert.rejects(db.query('select * from stimmen_zaehlen()'))
     } finally {
       await db.exec('reset role')
     }

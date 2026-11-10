@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import { KnopfLink, Seite, Titel } from '@/komponenten/ui'
+import { Zaehler } from '@/komponenten/Zaehler'
 import { ladeEinstellungen } from '@/lib/inhalte'
 import { ladeFaq, Markdown } from '@/lib/rechtstext'
 
@@ -17,6 +19,9 @@ export default async function Start() {
       ) : (
         <p className="border-2 border-dashed border-black p-4 text-lg">Hier steht bald der Petitionstext.</p>
       )}
+      <Suspense fallback={null}>
+        <Zaehler />
+      </Suspense>
       <KnopfLink href="/mitmachen" className="self-stretch">Mitmachen</KnopfLink>
       {faq.length > 0 && (
         <section aria-labelledby="faq-titel" className="mt-6 flex flex-col gap-3">

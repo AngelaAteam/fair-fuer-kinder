@@ -31,3 +31,16 @@ export async function ladeFreigegebeneStimmen(): Promise<Stimme[]> {
   if (error) throw new Error('Stimmen nicht lesbar')
   return data as Stimme[]
 }
+
+export type Zaehler = { gesamt: number; parteien: { partei: string; anzahl: number }[] }
+
+/** Nur Zahlen der freigegebenen Einträge, keine Namen — darf schon vor dem Ergebnis-Datum öffentlich sein */
+export async function ladeZaehler(): Promise<Zaehler> {
+  'use cache'
+  cacheTag('stimmen')
+  cacheLife('minutes')
+  const { data, error } = await db().rpc('stimmen_zaehlen')
+  if (error) throw new Error('Zähler nicht lesbar')
+  const parteien = (data ?? []) as { partei: string; anzahl: number }[]
+  return { gesamt: parteien.reduce((s, p) => s + p.anzahl, 0), parteien }
+}
