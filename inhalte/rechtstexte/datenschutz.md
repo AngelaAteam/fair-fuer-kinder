@@ -37,7 +37,7 @@ Beim Absenden des Formulars prüft Cloudflare Turnstile technische Merkmale Ihre
 
 ## 6. Dienstleister
 
-Technisch betreibt diese Seite in unserem Auftrag A-Team, Angela Bauer, [Anschrift] (Auftragsverarbeitung nach Art. 28 DSGVO). A-Team setzt dafür folgende Dienstleister ein:
+Technisch betreibt diese Seite in unserem Auftrag A-Team, Angela Bauer, Sredzkistraße 59, 10405 Berlin (Auftragsverarbeitung nach Art. 28 DSGVO). A-Team setzt dafür folgende Dienstleister ein:
 
 - **Hosting:** DigitalOcean LLC, Server in Frankfurt am Main (Deutschland). Ein Zugriff aus den USA ist möglich und durch EU-Standardvertragsklauseln abgesichert.
 - **Datenbank:** Supabase Inc., Rechenzentrum in Irland (EU). Ein Zugriff aus den USA ist möglich und durch EU-Standardvertragsklauseln abgesichert.
