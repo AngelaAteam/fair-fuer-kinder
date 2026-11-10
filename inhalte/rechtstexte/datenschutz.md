@@ -16,7 +16,7 @@ Mitglieder des Deutschen Bundestags sowie Ministerpräsidentinnen und Ministerpr
 
 **Schutz vor Missbrauch.** Um Angriffe und Spam abzuwehren, zählen wir Versuche pro Besucher und begrenzen die Zahl der Dankes-Mails pro E-Mail-Adresse. Dafür speichern wir weder die IP-Adresse noch die E-Mail-Adresse im Klartext, sondern nur einen pseudonymisierten Fingerabdruck davon (mit einem geheimen Schlüssel berechnet, nicht zurückrechenbar), höchstens 24 Stunden lang. Rechtsgrundlage: unser berechtigtes Interesse an einer sicheren Seite (Art. 6 Abs. 1 lit. f DSGVO).
 
-**Server-Protokolle.** Beim Aufruf der Seite verarbeitet unser Server technisch notwendige Daten. Im Zugriffsprotokoll speichern wir eine gekürzte IP-Adresse (der letzte Block wird auf 0 gesetzt), Zeitpunkt, Art der Anfrage und Antwort, ohne die aufgerufene Seite. Das Fehlerprotokoll hält nur schwere Serverfehler fest und keine Meldungen zu einzelnen Aufrufen. Beide Protokolle löschen wir nach 14 Tagen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Sicherheit der Seite).
+**Server-Protokolle.** Beim Aufruf der Seite verarbeitet der Server technisch notwendige Daten. Im Zugriffsprotokoll speichern wir eine gekürzte IP-Adresse (der letzte Block wird auf 0 gesetzt), Zeitpunkt, Art der Anfrage und Antwort, ohne die aufgerufene Seite. Das Fehlerprotokoll hält nur schwere Serverfehler fest und keine Meldungen zu einzelnen Aufrufen. Beide Protokolle löschen wir nach 14 Tagen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Sicherheit der Seite).
 
 ## 4. Cookies und Zugriffe auf Ihr Gerät
 
@@ -37,12 +37,16 @@ Beim Absenden des Formulars prüft Cloudflare Turnstile technische Merkmale Ihre
 
 ## 6. Dienstleister
 
-- **Hosting und E-Mail-Versand:** Serverprofis GmbH, Otto-Lilienthal-Ring 34-36, 85622 Feldkirchen. Die Server stehen in einem Rechenzentrum in München (Deutschland). Dort läuft diese Seite, und von dort verschicken wir die Dankes-Mail. [Auftragsverarbeitungsvertrag]
-- **Datenbank:** Supabase Inc., Rechenzentrum in Irland (EU). Ein Zugriff aus den USA ist möglich und durch EU-Standardvertragsklauseln abgesichert. [Auftragsverarbeitungsvertrag]
-- **Prüfliste:** Zur Prüfung vor der Veröffentlichung werden Einträge (Name, Partei, E-Mail-Adresse, ggf. Zitat, Eingangszeit) in einer Tabelle gespeichert, auf die nur die Initiative Zugriff hat. Die Tabelle führt in unserem Auftrag A-Team, Angela Bauer, [Anschrift], in Google Workspace (Google Ireland Ltd.). Google kann Daten auch außerhalb der EU verarbeiten und ist unter dem EU-US Data Privacy Framework zertifiziert. [Auftragsverarbeitungsvertrag mit A-Team]
+Technisch betreibt diese Seite in unserem Auftrag A-Team, Angela Bauer, [Anschrift] (Auftragsverarbeitung nach Art. 28 DSGVO). A-Team setzt dafür folgende Dienstleister ein:
+
+- **Hosting:** DigitalOcean LLC, Server in Frankfurt am Main (Deutschland). Ein Zugriff aus den USA ist möglich und durch EU-Standardvertragsklauseln abgesichert.
+- **Datenbank:** Supabase Inc., Rechenzentrum in Irland (EU). Ein Zugriff aus den USA ist möglich und durch EU-Standardvertragsklauseln abgesichert.
+- **Prüfliste:** Google Workspace (Google Ireland Ltd.). Zur Prüfung vor der Veröffentlichung werden Einträge (Name, Partei, E-Mail-Adresse, ggf. Zitat, Eingangszeit) in einer Tabelle (Google Sheets) gespeichert, auf die nur die Initiative und A-Team Zugriff haben. Google kann Daten auch außerhalb der EU verarbeiten und ist unter dem EU-US Data Privacy Framework zertifiziert.
 - **Schutz vor automatisierten Zugriffen (Cloudflare Turnstile):** Cloudflare Inc. Beim Absenden der Formulare prüft Cloudflare technische Merkmale Ihres Browsers, um Menschen von Programmen zu unterscheiden. Rechtsgrundlage: berechtigtes Interesse am Schutz der Seite (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert.
 
-Schriften liegen auf unserem eigenen Server. Ihr Browser verbindet sich dafür nicht mit Google.
+**E-Mail-Versand:** Die Dankes-Mail verschicken wir über unser eigenes Postfach bei Serverprofis GmbH, Otto-Lilienthal-Ring 34-36, 85622 Feldkirchen (Server in München, Deutschland). [Auftragsverarbeitungsvertrag; prüfen, ob info@fairfuerkinder.de dort liegt]
+
+Schriften liegen auf dem Server dieser Seite. Ihr Browser verbindet sich dafür nicht mit Google.
 
 ## 7. Ihre Rechte
 
