@@ -37,11 +37,10 @@ Beim Absenden des Formulars prüft Cloudflare Turnstile technische Merkmale Ihre
 
 ## 6. Dienstleister
 
-- **Hosting:** DigitalOcean LLC, Server in Frankfurt am Main (Deutschland). [Auftragsverarbeitungsvertrag]
-- **Datenbank:** Supabase Inc., Rechenzentrum in Irland (EU). [Auftragsverarbeitungsvertrag; Übermittlung in die USA möglich, abgesichert durch EU-Standardvertragsklauseln]
-- **E-Mail-Versand und Prüfliste:** Google Workspace (Google Ireland Ltd.). Einträge (Name, Partei, E-Mail-Adresse, ggf. Zitat, Eingangszeit) werden zur Prüfung in einer Tabelle (Google Sheets) gespeichert, auf die nur die Initiative Zugriff hat. Google kann Daten auch außerhalb der EU verarbeiten. [Auftragsverarbeitungsvertrag; Google ist unter dem EU-US Data Privacy Framework zertifiziert]
-- **Netzwerk (Cloudflare Inc.):** Alle Aufrufe dieser Seite laufen über Cloudflare. Cloudflare verarbeitet dabei Ihre vollständige IP-Adresse, um die Seite auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage: berechtigtes Interesse am Schutz der Seite (Art. 6 Abs. 1 lit. f DSGVO). [Auftragsverarbeitungsvertrag]
-- **Schutz vor automatisierten Zugriffen (Cloudflare Turnstile):** Beim Absenden der Formulare prüft Cloudflare technische Merkmale Ihres Browsers, um Menschen von Programmen zu unterscheiden. Rechtsgrundlage: berechtigtes Interesse am Schutz der Seite (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert.
+- **Hosting und E-Mail-Versand:** Serverprofis GmbH, Otto-Lilienthal-Ring 34-36, 85622 Feldkirchen. Die Server stehen in einem Rechenzentrum in München (Deutschland). Dort läuft diese Seite, und von dort verschicken wir die Dankes-Mail. [Auftragsverarbeitungsvertrag]
+- **Datenbank:** Supabase Inc., Rechenzentrum in Irland (EU). Ein Zugriff aus den USA ist möglich und durch EU-Standardvertragsklauseln abgesichert. [Auftragsverarbeitungsvertrag]
+- **Prüfliste:** Zur Prüfung vor der Veröffentlichung werden Einträge (Name, Partei, E-Mail-Adresse, ggf. Zitat, Eingangszeit) in einer Tabelle gespeichert, auf die nur die Initiative Zugriff hat. Die Tabelle führt in unserem Auftrag A-Team, Angela Bauer, [Anschrift], in Google Workspace (Google Ireland Ltd.). Google kann Daten auch außerhalb der EU verarbeiten und ist unter dem EU-US Data Privacy Framework zertifiziert. [Auftragsverarbeitungsvertrag mit A-Team]
+- **Schutz vor automatisierten Zugriffen (Cloudflare Turnstile):** Cloudflare Inc. Beim Absenden der Formulare prüft Cloudflare technische Merkmale Ihres Browsers, um Menschen von Programmen zu unterscheiden. Rechtsgrundlage: berechtigtes Interesse am Schutz der Seite (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert.
 
 Schriften liegen auf unserem eigenen Server. Ihr Browser verbindet sich dafür nicht mit Google.
 
