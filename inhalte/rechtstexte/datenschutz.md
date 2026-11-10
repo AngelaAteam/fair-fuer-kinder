@@ -31,7 +31,7 @@ Beim Absenden des Formulars prüft Cloudflare Turnstile technische Merkmale Ihre
 
 - Auf Ihren Wunsch löschen wir Ihren Eintrag unverzüglich: auf dieser Seite, in unserer Datenbank und in unserer Prüfliste. Zurück bleiben nur die Zeitpunkte von Einwilligung und Löschung, ohne Bezug zu Ihrer Person. Schreiben Sie dazu an info@fairfuerkinder.de oder antworten Sie auf unsere Dankes-Mail. Sie erhalten eine Bestätigung.
 - Mit Ihrem Eintrag löschen wir auch die an Sie gesendete Dankes-Mail aus unserem Postfach und ältere Versionen der Prüfliste.
-- Aus Sicherungskopien unserer Dienstleister verschwinden gelöschte Daten spätestens nach [7] Tagen.
+- Wir legen keine eigenen Sicherungskopien der Datenbank an. Technische Sicherungen unserer Dienstleister werden regelmäßig überschrieben; gelöschte Daten verschwinden dabei ebenfalls.
 - Wir speichern Ihre Teilnahmedaten bis zum Ende der Kampagne, längstens bis zum 30. November 2027. Danach löschen wir sie.
 - Fingerabdrücke zum Schutz vor Missbrauch: höchstens 24 Stunden. Server-Protokolle: 14 Tage.
 
