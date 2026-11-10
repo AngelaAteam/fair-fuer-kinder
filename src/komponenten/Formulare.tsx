@@ -18,13 +18,26 @@ function ZitatDialog({ name }: { name: string }) {
   const [satz, setSatz] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const router = useRouter()
-  const weiter = () => router.push('/danke')
+  // Erst schließen, dann weiter: Next hält die alte Seite versteckt am Leben. Ein offener
+  // modaler Dialog würde sonst die Danke-Seite blockieren (kein Klick, Textcursor überall).
+  const erledigt = useRef(false) // nach „weiter“ nicht wieder öffnen (z. B. bei „Zurück“ im Browser)
+  const weiter = () => {
+    erledigt.current = true
+    dialog.current?.close()
+    router.push('/danke')
+  }
 
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal()
+    const d = dialog.current
+    if (d && !d.open && !erledigt.current) d.showModal()
+    return () => d?.close() // auch beim Verstecken der Seite
   }, [])
   useEffect(() => {
-    if (zustand.fertig) router.push('/danke')
+    if (zustand.fertig) {
+      erledigt.current = true
+      dialog.current?.close()
+      router.push('/danke')
+    }
   }, [zustand.fertig, router])
 
   const rest = SATZ_MAX - satz.length

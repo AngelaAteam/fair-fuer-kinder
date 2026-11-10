@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           Zum Inhalt
         </a>
         <header className="px-4 pt-4">
-          <Link href="/" aria-label="Fair für Kinder – zur Startseite">
+          <Link href="/" aria-label="Fair für Kinder – zur Startseite" className="inline-block">
             <Logo />
           </Link>
         </header>
