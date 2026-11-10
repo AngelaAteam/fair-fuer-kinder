@@ -13,7 +13,7 @@ export default async function Mitmachen() {
   return (
     <Seite>
       <Titel>Mitmachen</Titel>
-      <p className="text-lg">Zeigen Sie, dass Sie Alleinerziehende-Familien unterstützen. Alle Unterstützerinnen und Unterstützer werden gemeinsam veröffentlicht.</p>
+      <p className="text-lg">Unterzeichnen können ausschließlich stimmberechtigte Mitglieder des Deutschen Bundestages sowie Ministerpräsidentinnen und Ministerpräsidenten der Bundesländer. Ihr Büro kann die Anmeldung in Ihrem Auftrag übernehmen. Alle Unterstützerinnen und Unterstützer werden gemeinsam veröffentlicht.</p>
       <RegistrierenFormular siteKey={turnstileSiteKey()} parteien={PARTEIEN} domains={domains} />
     </Seite>
   )

@@ -41,7 +41,7 @@ export async function registrieren(_: Zustand, form: FormData): Promise<Zustand>
   if (!name || name.length < 3) return { fehler: 'Bitte geben Sie Ihren Vor- und Nachnamen an.', werte }
   if (!partei) return { fehler: 'Bitte wählen Sie Ihre Partei.', werte }
   if (!email) return { fehler: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', werte }
-  if (form.get('einwilligung') !== 'ja') return { fehler: 'Bitte stimmen Sie der Veröffentlichung zu.', werte }
+  if (form.get('einwilligung') !== 'ja') return { fehler: 'Bitte erteilen Sie die Einwilligung.', werte }
 
   // Höchstens 3 Registrierungen pro Adresse und Stunde — niemand kann so ein fremdes Postfach mit Dankes-Mails fluten
   const proAdresse = `mail:${fingerabdruck(email)}`

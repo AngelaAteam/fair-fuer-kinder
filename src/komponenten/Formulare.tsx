@@ -82,7 +82,7 @@ export function RegistrierenFormular({
     <>
       <form key={JSON.stringify(zustand.werte ?? {})} action={aktion} className="flex flex-col gap-5" noValidate>
         <Fehler text={zustand.fehler} />
-        <Feld id="name" label="Vor- und Nachname" autoComplete="name" maxLength={200} defaultValue={zustand.werte?.name} required />
+        <Feld id="name" label="Vor- und Nachname des unterzeichnenden Bundestagsmitglieds oder der Ministerpräsidentin / des Ministerpräsidenten" autoComplete="name" maxLength={200} defaultValue={zustand.werte?.name} required />
         <div className="flex flex-col gap-1">
           <label htmlFor="partei" className="font-semibold">Partei</label>
           <select id="partei" name="partei" required defaultValue={zustand.werte?.partei ?? ''} className="min-h-12 border-2 border-black bg-white px-3 text-lg">
@@ -122,10 +122,13 @@ export function RegistrierenFormular({
         <label className="flex items-start gap-3 text-base">
           <input type="checkbox" name="einwilligung" value="ja" required className="mt-1 size-6 shrink-0 accent-black" />
           <span>
-            Ich bin einverstanden, dass mein Name, meine Partei und ein Zitat, falls ich eins teile, auf dieser Seite veröffentlicht werden.
+            Ich willige ausdrücklich ein, dass meine Angaben zur Teilnahme am Appell verarbeitet und mein Name, meine Partei und gegebenenfalls mein Zitat auf dieser Seite veröffentlicht werden.
             Mehr dazu in der <Link href="/datenschutz" className="underline underline-offset-4">Datenschutzerklärung</Link>.
           </span>
         </label>
+        <p className="-mt-2 pl-9 text-sm">
+          Bei Anmeldung durch das Büro bestätigen Sie, dass die genannte Person ausdrücklich zugestimmt hat und Sie deren Einwilligung in ihrem Auftrag übermitteln.
+        </p>
         <Turnstile siteKey={siteKey} neu={zustand} />
         <SendenKnopf>Unterstützen</SendenKnopf>
       </form>
