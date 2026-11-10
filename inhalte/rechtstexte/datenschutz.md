@@ -10,13 +10,13 @@ Mitglieder des Deutschen Bundestags sowie Ministerpräsidentinnen und Ministerpr
 
 ## 3. Welche Daten verarbeiten wir — und warum?
 
-**Teilnahme.** Wenn Sie mitmachen, verarbeiten wir Ihren Namen, Ihre Partei, Ihre E-Mail-Adresse und, falls Sie eines teilen, Ihr Zitat. Wir speichern außerdem, wann die Einwilligung erteilt wurde. Ihr Büro kann die Anmeldung und Ihre bereits erteilte ausdrückliche Einwilligung in Ihrem Auftrag übermitteln. An die angegebene E-Mail-Adresse schicken wir eine kurze Dankes-Mail. Vor der Veröffentlichung prüfen wir, ob der Eintrag von einer offiziellen Adresse (z. B. @bundestag.de) stammt, und gleichen Ihren Namen mit der öffentlichen Liste der Mitglieder des Deutschen Bundestags beziehungsweise der Ministerpräsidentinnen und Ministerpräsidenten ab. Die Angaben zu Ihrer Partei und zur Unterstützung dieses politischen Appells lassen politische Meinungen erkennen. Rechtsgrundlagen sind Ihre Einwilligung nach Art. 6 Abs. 1 lit. a und Ihre ausdrückliche Einwilligung nach Art. 9 Abs. 2 lit. a DSGVO.
+**Teilnahme.** Wenn Sie mitmachen, verarbeiten wir Ihren Namen, Ihre Partei, Ihre E-Mail-Adresse und, falls Sie eines teilen, Ihr Zitat. Als Nachweis speichern wir außerdem, wann und in welcher Textfassung die Einwilligung erteilt wurde und wann ein Zitat ergänzt wurde. Ihr Büro kann die Anmeldung und Ihre bereits erteilte ausdrückliche Einwilligung in Ihrem Auftrag übermitteln. An die angegebene E-Mail-Adresse schicken wir eine kurze Dankes-Mail. Vor der Veröffentlichung prüfen wir, ob der Eintrag von einer offiziellen Adresse (z. B. @bundestag.de) stammt, und gleichen Ihren Namen mit der öffentlichen Liste der Mitglieder des Deutschen Bundestags beziehungsweise der Ministerpräsidentinnen und Ministerpräsidenten ab. Die Angaben zu Ihrer Partei und zur Unterstützung dieses politischen Appells lassen politische Meinungen erkennen. Rechtsgrundlagen sind Ihre Einwilligung nach Art. 6 Abs. 1 lit. a und Ihre ausdrückliche Einwilligung nach Art. 9 Abs. 2 lit. a DSGVO.
 
 **Veröffentlichung.** Mit Ihrer ausdrücklichen Einwilligung veröffentlichen wir Ihren Namen, Ihre Partei und, falls Sie eines geteilt haben, Ihr Zitat auf dieser Seite, erst nach unserer Prüfung. Ihre E-Mail-Adresse wird nie veröffentlicht.
 
-**Schutz vor Missbrauch.** Um Angriffe und Spam abzuwehren, zählen wir Versuche pro Besucher und begrenzen die Zahl der Dankes-Mails pro E-Mail-Adresse. Dafür speichern wir weder die IP-Adresse noch die E-Mail-Adresse im Klartext, sondern nur einen pseudonymisierten Fingerabdruck davon (mit einem geheimen Schlüssel berechnet, nicht zurückrechenbar), höchstens 48 Stunden lang. Rechtsgrundlage: unser berechtigtes Interesse an einer sicheren Seite (Art. 6 Abs. 1 lit. f DSGVO).
+**Schutz vor Missbrauch.** Um Angriffe und Spam abzuwehren, zählen wir Versuche pro Besucher und begrenzen die Zahl der Dankes-Mails pro E-Mail-Adresse. Dafür speichern wir weder die IP-Adresse noch die E-Mail-Adresse im Klartext, sondern nur einen pseudonymisierten Fingerabdruck davon (mit einem geheimen Schlüssel berechnet, nicht zurückrechenbar), höchstens 24 Stunden lang. Rechtsgrundlage: unser berechtigtes Interesse an einer sicheren Seite (Art. 6 Abs. 1 lit. f DSGVO).
 
-**Server-Protokolle.** Beim Aufruf der Seite verarbeitet unser Server technisch notwendige Daten. Im Zugriffsprotokoll speichern wir eine gekürzte IP-Adresse (der letzte Block wird auf 0 gesetzt), Zeitpunkt, Art der Anfrage und Antwort, ohne die aufgerufene Seite. Tritt ein Fehler auf oder werden zu viele Anfragen abgewiesen, kann das Fehlerprotokoll die vollständige IP-Adresse enthalten. Beide Protokolle löschen wir nach 14 Tagen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Sicherheit der Seite).
+**Server-Protokolle.** Beim Aufruf der Seite verarbeitet unser Server technisch notwendige Daten. Im Zugriffsprotokoll speichern wir eine gekürzte IP-Adresse (der letzte Block wird auf 0 gesetzt), Zeitpunkt, Art der Anfrage und Antwort, ohne die aufgerufene Seite. Das Fehlerprotokoll hält nur schwere Serverfehler fest und keine Meldungen zu einzelnen Aufrufen. Beide Protokolle löschen wir nach 14 Tagen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Sicherheit der Seite).
 
 ## 4. Cookies und Zugriffe auf Ihr Gerät
 
@@ -29,11 +29,11 @@ Beim Absenden des Formulars prüft Cloudflare Turnstile technische Merkmale Ihre
 
 ## 5. Wie lange speichern wir — und wie löschen wir?
 
-- Auf Ihren Wunsch löschen wir Ihren Eintrag unverzüglich: auf dieser Seite, in unserer Datenbank und in unserer Prüfliste. Schreiben Sie dazu an info@fairfuerkinder.de oder antworten Sie auf unsere Dankes-Mail. Sie erhalten eine Bestätigung.
+- Auf Ihren Wunsch löschen wir Ihren Eintrag unverzüglich: auf dieser Seite, in unserer Datenbank und in unserer Prüfliste. Zurück bleiben nur die Zeitpunkte von Einwilligung und Löschung, ohne Bezug zu Ihrer Person. Schreiben Sie dazu an info@fairfuerkinder.de oder antworten Sie auf unsere Dankes-Mail. Sie erhalten eine Bestätigung.
 - Mit Ihrem Eintrag löschen wir auch die an Sie gesendete Dankes-Mail aus unserem Postfach und ältere Versionen der Prüfliste.
 - Aus Sicherungskopien unserer Dienstleister verschwinden gelöschte Daten spätestens nach [7] Tagen.
 - Wir speichern Ihre Teilnahmedaten bis zum Ende der Kampagne, längstens bis zum 30. November 2027. Danach löschen wir sie.
-- Fingerabdrücke zum Schutz vor Missbrauch: höchstens 48 Stunden. Server-Protokolle: 14 Tage.
+- Fingerabdrücke zum Schutz vor Missbrauch: höchstens 24 Stunden. Server-Protokolle: 14 Tage.
 
 ## 6. Dienstleister
 

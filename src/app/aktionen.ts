@@ -6,6 +6,7 @@ import * as eingabe from '@/lib/eingaben'
 import { schicke } from '@/lib/mail'
 import { dankeMail } from '@/lib/mailtexte'
 import { PARTEIEN } from '@/lib/parteien'
+import { EINWILLIGUNG_VERSION } from '@/lib/einwilligung'
 import { auffaellig, erlaubt, fingerabdruck, schluesselGesperrt, schluesselZaehlen } from '@/lib/schutz'
 import { eintragInsSheet, zitatInsSheet } from '@/lib/sheet'
 import { istToken, neuesToken, tokenHash } from '@/lib/tokens'
@@ -48,7 +49,7 @@ export async function registrieren(_: Zustand, form: FormData): Promise<Zustand>
   if (await schluesselGesperrt(proAdresse, 3, 60 * 60)) return { fehler: 'Mit dieser Adresse wurde gerade schon mehrfach registriert. Danke!', werte }
 
   const zitatSchluessel = neuesToken()
-  const id = await rpc<string>('eintrag_anlegen', { p_name: name, p_partei: partei, p_email: email, p_zitat_hash: tokenHash(zitatSchluessel) })
+  const id = await rpc<string>('eintrag_anlegen', { p_name: name, p_partei: partei, p_email: email, p_zitat_hash: tokenHash(zitatSchluessel), p_einwilligung_version: EINWILLIGUNG_VERSION })
   await schluesselZaehlen(proAdresse, 3, 60 * 60)
   await auffaellig('eintragen')
 

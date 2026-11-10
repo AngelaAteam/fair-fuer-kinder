@@ -50,7 +50,10 @@ Ausnahme im Testbetrieb: Bei `@example.com`-Adressen steht der Link im Protokoll
 ## Datensparsamkeit (DSGVO)
 - Nicht bestätigte Einträge (mit Satz und Adresse) werden nach spätestens 3 Tagen gelöscht.
 - „Löschen“ im Admin (auf Wunsch der Person) entfernt sofort Name, Partei, Zitat und E-Mail-Adresse, in der Datenbank und im Google Sheet.
-- Die Zähler gegen Missbrauch (nur Fingerabdrücke) werden nach 24 Stunden gelöscht.
+- Die Zähler gegen Missbrauch (nur Fingerabdrücke) werden nach 2 Stunden gelöscht (Aufräum-Timer läuft stündlich).
+- Einwilligungsnachweis: Zeitpunkt und Textfassung (`einwilligung_version`, Texte in `src/lib/einwilligung.ts`) sowie Zeitpunkt des Zitats (`zitat_am`). Bleibt nach dem Löschen ohne Personenbezug erhalten.
+- „Löschen“ leert auch Zitat-Texte im Admin-Protokoll.
+- nginx: eigenes Fehlerprotokoll nur mit Stufe `crit`, also ohne Meldungen zu einzelnen Anfragen mit Besucher-IP.
 - Es gibt nur technisch notwendige Cookies, kein Tracking und keine Google Fonts.
 
 ## Noch offen (Phase 5)

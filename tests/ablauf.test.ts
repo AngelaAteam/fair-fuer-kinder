@@ -17,7 +17,7 @@ async function wert<T>(sql: string, params: unknown[] = []): Promise<T> {
   return Object.values(rows[0] ?? {})[0] as T
 }
 const registrieren = (zitat = neuesToken(), name = 'Dr. Erika Musterfrau', email = 'erika.musterfrau@bundestag.de') =>
-  wert<string>('select eintrag_anlegen($1, $2, $3, $4)', [name, 'SPD', email, tokenHash(zitat)])
+  wert<string>('select eintrag_anlegen($1, $2, $3, $4, $5)', [name, 'SPD', email, tokenHash(zitat), 'v2-2026-11-10'])
 const zitat = (token: string, satz = 'jedes Kind zählt.') =>
   db.query<{ id: string; name: string }>('select * from zitat_speichern($1, $2)', [tokenHash(token), satz])
 
@@ -33,7 +33,7 @@ before(async () => {
 })
 
 beforeEach(async () => {
-  await db.exec('delete from teilnahmen; delete from rate_limits;')
+  await db.exec('delete from teilnahmen; delete from rate_limits; delete from admin_protokoll;')
 })
 
 test('Registrieren speichert sofort — ohne Zitat', async () => {
@@ -94,7 +94,11 @@ test('Löschen auf Wunsch: alles Persönliche sofort weg, auch fürs Sheet vorge
   const id = await registrieren(t)
   await zitat(t)
   await db.exec(`update teilnahmen set im_sheet = true, sheet_zitat_offen = false, status = 'freigegeben'`)
+  await db.query(`insert into admin_protokoll (admin, aktion, ziel, details) values ('a', 'eintrag_korrigiert', $1, '{"vorher":"x"}')`, [id])
   assert.equal(await wert('select eintrag_loeschen($1)', [id]), true)
+  assert.equal(await wert('select count(*)::int from admin_protokoll where ziel = $1 and details is not null', [id]), 0, 'Zitat auch aus dem Protokoll')
+  const nachweis = await db.query<Record<string, unknown>>('select einwilligung_version, einwilligung_am is not null as am, zitat_am is not null as zitat from teilnahmen')
+  assert.deepEqual(nachweis.rows[0], { einwilligung_version: 'v2-2026-11-10', am: true, zitat: true }, 'Nachweis ohne Personenbezug bleibt')
   const { rows } = await db.query<Record<string, unknown>>('select status, name, partei, email, satz, satz_original, sheet_loeschen_offen from teilnahmen')
   assert.deepEqual(rows[0], { status: 'geloescht', name: null, partei: null, email: null, satz: null, satz_original: null, sheet_loeschen_offen: true })
   assert.equal(await wert('select count(*)::int from oeffentliche_stimmen()'), 0)
@@ -119,6 +123,13 @@ test('Aufräumen entfernt abgelaufene Zitat-Schlüssel, Einträge bleiben', asyn
   assert.equal(await wert('select count(*)::int from teilnahmen'), 1)
 })
 
+test('Aufräumen löscht Zähler nach 2 Stunden', async () => {
+  await db.exec(`insert into rate_limits (schluessel, fenster_start, anzahl) values ('alt', now() - interval '3 hours', 1), ('neu', now() - interval '30 minutes', 1)`)
+  await db.exec('select aufraeumen()')
+  const { rows } = await db.query<{ schluessel: string }>('select schluessel from rate_limits')
+  assert.deepEqual(rows.map((r) => r.schluessel), ['neu'])
+})
+
 test('Rate-Limit: Grenze, Zeitfenster, nur prüfen zählt nicht', async () => {
   for (let i = 1; i <= 5; i++) assert.equal(await wert('select rate_limit($1, 5, 900)', ['x:a']), true, `Versuch ${i}`)
   assert.equal(await wert('select rate_limit($1, 5, 900)', ['x:a']), false)
@@ -133,7 +144,7 @@ test('Browser-Rollen kommen an keine Tabelle und keine Funktion', async () => {
     await db.exec(`set role ${rolle}`)
     try {
       await assert.rejects(db.query('select * from teilnahmen'), `${rolle} darf teilnahmen nicht lesen`)
-      await assert.rejects(db.query(`select eintrag_anlegen('a', 'b', 'c@d.de', 'e')`))
+      await assert.rejects(db.query(`select eintrag_anlegen('a', 'b', 'c@d.de', 'e', 'v')`))
       await assert.rejects(db.query(`select * from freigaben_uebernehmen('[]')`))
     } finally {
       await db.exec('reset role')

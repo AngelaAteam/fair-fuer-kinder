@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { BUERO_HINWEIS, EINWILLIGUNG_TEXT } from '@/lib/einwilligung'
 import { useRouter } from 'next/navigation'
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { registrieren, zitatTeilen, type Zustand } from '@/app/aktionen'
@@ -122,12 +123,12 @@ export function RegistrierenFormular({
         <label className="flex items-start gap-3 text-base">
           <input type="checkbox" name="einwilligung" value="ja" required className="mt-1 size-6 shrink-0 accent-black" />
           <span>
-            Ich willige ausdrücklich ein, dass meine Angaben zur Teilnahme am Appell verarbeitet und mein Name, meine Partei und gegebenenfalls mein Zitat auf dieser Seite veröffentlicht werden.
+            {EINWILLIGUNG_TEXT}{' '}
             Mehr dazu in der <Link href="/datenschutz" className="underline underline-offset-4">Datenschutzerklärung</Link>.
           </span>
         </label>
         <p className="-mt-2 pl-9 text-sm">
-          Bei Anmeldung durch das Büro bestätigen Sie, dass die genannte Person ausdrücklich zugestimmt hat und Sie deren Einwilligung in ihrem Auftrag übermitteln.
+          {BUERO_HINWEIS}
         </p>
         <Turnstile siteKey={siteKey} neu={zustand} />
         <SendenKnopf>Unterstützen</SendenKnopf>

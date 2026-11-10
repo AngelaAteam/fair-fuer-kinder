@@ -1,8 +1,8 @@
 [Unit]
-Description=Fair für Kinder – täglich um 3:30 aufräumen
+Description=Fair für Kinder – stündlich aufräumen
 
 [Timer]
-OnCalendar=*-*-* 03:30:00
+OnCalendar=hourly
 Persistent=true
 
 [Install]
