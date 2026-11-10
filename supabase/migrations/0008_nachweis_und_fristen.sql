@@ -9,7 +9,7 @@ alter table public.teilnahmen add column zitat_am timestamptz;
 update public.teilnahmen set einwilligung_version = 'v1' where einwilligung_am is not null;
 
 -- Die alte Fassung mit 4 Parametern bleibt bis zum Deploy bestehen, damit die laufende Seite nicht ausfällt
--- (wird in 0009 entfernt).
+-- (entfernt in 0009).
 create function public.eintrag_anlegen(p_name text, p_partei text, p_email text, p_zitat_hash text, p_einwilligung_version text)
 returns uuid language sql as $$
   insert into public.teilnahmen (name, partei, email, status, eingereicht_am, einwilligung_am, einwilligung_version, zitat_hash, zitat_ablauf)
